@@ -1,0 +1,163 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {importar, analisar, detalhar, simulador} from './conferir.ts';
+import {gerarMarkdown, gerarMarkdownPrevisao, montarRelatorio, ordemRevisao} from './tela/markdown.js';
+import {mesesSeguintes, montarPrevisao} from './tela/previsao.js';
+const config = {clientId:'demo',clientSecret:'demo',itemId:'demo'};
+test('pagamento online do Inter fica fora do gasto e resgate de pontos permanece como crédito', () => {
+  const comum = { currencyCode: 'BRL', creditCardMetadata: { billId: 'inter', cardNumber: '0000' } };
+  const pagamento = { ...comum, id: 'p', description: 'PAGAMENTO ON LINE', operationType: 'PAGAMENTO', category: 'Shopping', amount: -200.50 };
+  const resgate = { ...comum, id: 'r', description: 'RESGATE PONTOS', operationType: 'CASHBACK', category: 'Investments', amount: -10 };
+  assert.equal(detalhar(pagamento)?.pagamento, true);
+  assert.equal(detalhar(resgate)?.pagamento, false);
+  const r = analisar([{ id: 'inter', totalAmount: -10, totalAmountCurrencyCode: 'BRL' }], [pagamento, resgate]);
+  assert.equal(r.total, -1000);
+  assert.equal(r.pagamentos, -20050);
+});
+
+test('relatório separa responsáveis do líquido pessoal e copia só a visão escolhida', () => {
+  const cartoes = [{ id: 'inter', nome: 'Inter', final: '0000' }];
+  const linhas = [
+    { cartao: 'inter', tipo: 'compra', nome: 'Compra', valor: 10000 },
+    { cartao: 'inter', tipo: 'credito', nome: 'Resgate de pontos', valor: -2200 },
+    { cartao: 'inter', tipo: 'compra', nome: 'Parte de Gabi', valor: 5000, destino: 'Gabi' },
+    { cartao: 'inter', tipo: 'parcela', nome: 'Parte da Mãe', valor: 30000, destino: 'Mãe' }
+  ];
+  const dados = { mes: '2026-12', fonte: 'pluggy', cartoes, linhas, totalFaturas: 42800 };
+  const relatorio = montarRelatorio(dados);
+  assert.deepEqual(relatorio.porDestino.map(d => d.nome), ['Gabi', 'Mãe']);
+  for (const secao of relatorio.secoes) {
+    for (const tabela of secao.grupos ?? [secao]) {
+      assert.match(tabela.cabecalho[1], /^(Valor|Seu total)$/);
+    }
+  }
+  const { markdown } = gerarMarkdown(dados);
+  assert.match(markdown, /Seu gasto pessoal após ajustes\*\* \| \*\*R\$ 78,00/);
+  assert.match(markdown, /Total das faturas \| R\$ 428,00/);
+  const gabi = gerarMarkdown(dados, { destino: 'Gabi' });
+  assert.equal(gabi.total, 5000);
+  assert.match(gabi.markdown, /Inter · 0000 \| R\$ 50,00 \| Parte de Gabi/);
+  assert.doesNotMatch(gabi.markdown, /Resgate|Parte da Mãe|Total das faturas/);
+  const pessoal = gerarMarkdown(dados, { somentePessoal: true });
+  assert.equal(pessoal.total, 7800);
+  assert.match(pessoal.markdown, /Resumo · Você/);
+  assert.match(pessoal.markdown, /Resumo por banco/);
+  assert.doesNotMatch(pessoal.markdown, /Gabi|Parte da Mãe|Total das faturas/);
+  assert.doesNotMatch(markdown, /Total selecionado|Diferença para o total/);
+});
+
+test('a visão por destino ordena por banco e final com o valor na segunda coluna', () => {
+  const cartoes = [
+    { id: 's', nome: 'Santander', final: '0010' },
+    { id: 'i2', nome: 'Itaú', final: '9800' },
+    { id: 'i1', nome: 'Itaú', final: '0088' }
+  ];
+  const linhas = cartoes.map((c, i) => ({ cartao: c.id, nome: c.final, tipo: 'compra', valor: 100 * (i + 1), destino: 'Gabi' }));
+  const { porDestino } = montarRelatorio({ mes: '2026-12', fonte: 'demo', cartoes, linhas, totalFaturas: null });
+  assert.deepEqual(porDestino[0].cabecalho, ['Banco / cartão', 'Valor', 'Descrição']);
+  assert.deepEqual(porDestino[0].linhas.map(l => l.slice(0, 2)), [
+    ['Itaú · 0088', 'R$ 3,00'], ['Itaú · 9800', 'R$ 2,00'], ['Santander · 0010', 'R$ 1,00']
+  ]);
+});
+
+test('mantém os parcelados no fim do cartão, pela data original de compra', () => {
+  const antiga = { tipo: 'parcela', dataCompra: '2026-06-01', data: '2026-12-03' };
+  const recente = { tipo: 'parcela', dataCompra: '2026-11-05', data: '2026-12-02' };
+  const compra = { tipo: 'compra', data: '2026-12-01' };
+  const credito = { tipo: 'credito', data: '2026-11-30' };
+  assert.deepEqual([antiga, compra, recente, credito].sort(ordemRevisao), [compra, credito, recente, antiga]);
+});
+test('importa duas páginas, mantém os quatro finais, deduz estorno e não conta pagamento como gasto', async()=>{
+  const {faturas,transacoes}=await importar(config,'2026-12',simulador());
+  const r=analisar(faturas,transacoes,235);
+  assert.deepEqual([...r.grupos.keys()].sort(),['4021','5530','6612','8890']);
+  assert.deepEqual(r.grupos.get('5530'),{valor:5500,n:2,parcelas:1});
+  assert.equal(r.total,23500);
+  assert.equal(r.pagamentos,-10000);
+  assert.deepEqual(r.avisos,[]);
+});
+test('sinaliza falta de final, duplicata e diferença do PDF sem chutar titular', async()=>{
+  const {faturas,transacoes}=await importar(config,'2026-12',simulador());
+  const t=transacoes.find(x=>x.id==='4')!;
+  t.creditCardMetadata.cardNumber=null;
+  const r=analisar(faturas,[...transacoes,t],240);
+  assert.equal(r.semFinal,1);
+  assert.equal(r.grupos.get('Sem final')?.valor,5000);
+  assert.deepEqual(r.faltam,['8890']);
+  assert.equal(r.total,23500);
+  assert.equal(r.avisos.length,4);
+});
+test('mês sem fatura é uma pendência, não gasto zero confirmado', async()=>{
+  const d=await importar(config,'2027-01',simulador());
+  const r=analisar(d.faturas,d.transacoes);
+  assert.equal(d.faturas.length,0);
+  assert.ok(r.avisos[0].includes('não confundir'));
+});
+
+test('importa somente pendências de vencimentos futuros solicitados sem mexer na fatura atual', async () => {
+  const mesesPrevisao = mesesSeguintes('2026-12');
+  assert.deepEqual(mesesPrevisao, ['2027-01', '2027-02']);
+  const carregar = simulador();
+  const dados = await importar({ ...config, mesesPrevisao }, '2026-12', async (url, init) => {
+    const resposta = await carregar(url, init);
+    if (new URL(url).pathname !== '/v2/transactions') return resposta;
+    const pagina = await resposta.json();
+    if (pagina.next) return Response.json(pagina);
+    const tx = (id: string, mes: string, status = 'PENDING', billId?: string) =>
+      ({ id, status, creditCardMetadata: { billForecastDate: mes, billId } });
+    pagina.results.push(tx('janeiro', '2027-01'), tx('fevereiro', '2027-02'), tx('março', '2027-03'),
+      tx('fechada', '2027-01', 'PENDING', 'outra'), tx('postada', '2027-01', 'POSTED'));
+    return Response.json(pagina);
+  });
+  assert.deepEqual(dados.transacoes.map(t => t.id), ['1', '2', '3', '4', '5', '6']);
+  assert.deepEqual(dados.previstos.map(p => [p.mes, p.transacao.id]), [['2027-01', 'janeiro'], ['2027-02', 'fevereiro']]);
+});
+
+test('previsão pessoal segue a revisão e mantém cobranças sem vínculo no geral', () => {
+  const parcela = { id: 'compra', cartao: 'a', nome: 'Curso', tipo: 'parcela', valor: 8000, parcela: '2/3', dataCompra: '2026-11-12' };
+  const assinatura = { id: 'assinatura', cartao: 'a', nome: 'Streaming', tipo: 'compra', valor: 5000, parcela: '', dataCompra: '' };
+  const dados = {
+    cartoes: [{ id: 'a' }], originais: [parcela, assinatura], tipos: new Map([['assinatura', 'recorrente']]),
+    selecionadas: [{ raiz: 'compra', valor: 2000 }, { raiz: 'compra', valor: 6000, destino: 'Gabi' },
+      { raiz: 'assinatura', valor: 5000, destino: 'Gabi' }],
+    previstos: [
+      { ...parcela, id: 'restante', parcela: '3/3', valor: 8200 },
+      { ...parcela, id: 'outra', nome: 'Compra nova', parcela: '2/3' },
+      { ...parcela, id: 'ambigua', cartao: 'b', parcela: '3/3' },
+      { ...assinatura, id: 'renovacao', valor: 5100 },
+      { ...assinatura, id: 'avulsa', nome: 'Compra avulsa' }
+    ]
+  };
+  const geral = montarPrevisao({ ...dados, pessoal: false });
+  assert.deepEqual(geral.map(l => [l.id, l.tipo, l.ultima]), [
+    ['restante', 'parcela', true], ['outra', 'parcela', false], ['renovacao', 'recorrente', false]
+  ]);
+  assert.deepEqual(montarPrevisao({ ...dados, pessoal: true }).map(l => [l.id, l.valor]), [['restante', 2050]]);
+  assert.deepEqual(montarPrevisao({ ...dados, pessoal: true, originais: [...dados.originais, { ...parcela, id: 'duplicada' }] }), []);
+  const markdown = gerarMarkdownPrevisao({ periodo: 'Janeiro de 2027', visao: 'Você', total: 2050, secoes: [
+    { titulo: 'Últimas parcelas', total: 2050, cabecalho: ['Lançamento', 'Valor'], linhas: [['Curso (3/3)', 'R$ 20,50']] }
+  ], nota: 'Valores previstos.' });
+  assert.match(markdown, /Previsão · Janeiro de 2027[\s\S]*Você[\s\S]*Curso \(3\/3\) \| R\$ 20,50/);
+});
+
+test('descobre conexões por cursor quando a aplicação permite listar itens', async () => {
+  const carregar = simulador();
+  const itensConsultados: string[] = [];
+  const { faturas, contas } = await importar({clientId:'demo',clientSecret:'demo'}, '2026-12', async (url, init) => {
+    const rota = new URL(url);
+    if (rota.pathname === '/v2/items') {
+      return rota.searchParams.has('after')
+        ? Response.json({results:[{id:'item-b'}], next:null})
+        : Response.json({results:[{id:'item-a'}], next:'?after=token'});
+    }
+    if (rota.pathname === '/accounts') {
+      const id = rota.searchParams.get('itemId')!;
+      itensConsultados.push(id);
+      return Response.json({results:id === 'item-a' ? [] : [{id:'demo-account',subtype:'CREDIT_CARD'}],totalPages:1});
+    }
+    return carregar(url, init);
+  });
+  assert.deepEqual(itensConsultados, ['item-a', 'item-b']);
+  assert.ok(contas.has('demo-account'));
+  assert.equal(faturas.length, 1);
+});

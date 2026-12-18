@@ -1,0 +1,21 @@
+name: Ideia ou melhoria
+description: Sugira algo novo para o Finny.
+labels: [melhoria]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qual problema isso resolve?
+      description: Conte a situação, não só a solução.
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Como você imagina
+  - type: checkboxes
+    id: principios
+    attributes:
+      label: Princípios do projeto
+      options:
+        - label: Continua sem dependências e sem salvar dados bancários em disco.

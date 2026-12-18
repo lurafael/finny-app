@@ -1,0 +1,17 @@
+{
+  "name": "finny",
+  "version": "1.0.0",
+  "description": "Puxe as faturas de cartão pela Pluggy, revise lançamento por lançamento e copie um resumo pronto em Markdown. Roda local, sem dependências.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "keywords": ["pluggy", "open-finance", "cartao-de-credito", "fatura", "financas-pessoais"],
+  "engines": { "node": ">=22.18.0" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env painel.ts",
+    "painel": "node --env-file-if-exists=.env painel.ts",
+    "demo": "node --disable-warning=ExperimentalWarning conferir.ts --demo",
+    "conferir": "node --env-file=.env conferir.ts",
+    "test": "node --test conferir.test.ts"
+  }
+}

@@ -1,0 +1,34 @@
+name: Algo não funciona
+description: Relate um erro do Finny.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Não cole o `.env`, credenciais, faturas nem finais de cartão reais.** Reproduza com a fonte Demonstração sempre que possível.
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir
+      description: Os passos, começando por `npm start`.
+      placeholder: "1. Escolha Demonstração\n2. Clique em Puxar faturas\n3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que você esperava e o que aconteceu
+    validations:
+      required: true
+  - type: dropdown
+    id: fonte
+    attributes:
+      label: Fonte
+      options: [Demonstração, Pluggy]
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Node.js, sistema e navegador
+      placeholder: "Node 22.18, Windows 11, Edge 131"

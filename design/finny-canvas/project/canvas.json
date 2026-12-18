@@ -1,0 +1,121 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-18T15:00:00Z"
+ },
+ "title": "Finny — Design system e wizard",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 2420,
+   "title": "Design system",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-1-Conjunto.dc.html": {
+   "x": 0,
+   "y": 2840,
+   "w": 1280,
+   "h": 900,
+   "title": "1 · Escolher conjunto",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-1b-Editar.dc.html": {
+   "x": 1360,
+   "y": 2840,
+   "w": 1280,
+   "h": 900,
+   "title": "1b · Editar conjunto (painel à direita)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-1c-Puxando.dc.html": {
+   "x": 2720,
+   "y": 2840,
+   "w": 1280,
+   "h": 900,
+   "title": "1c · Puxando faturas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-2-Revisao.dc.html": {
+   "x": 0,
+   "y": 3900,
+   "w": 1280,
+   "h": 1291,
+   "title": "2 · Revisão: avisos com métricas",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-2b-Dividir.dc.html": {
+   "x": 1360,
+   "y": 3900,
+   "w": 1280,
+   "h": 1291,
+   "title": "2b · Dividir lançamento (com erro)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-3-Resumo.dc.html": {
+   "x": 2720,
+   "y": 3900,
+   "w": 1280,
+   "h": 1350,
+   "title": "3 · Resumo",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-3b-Proxima-Fatura.dc.html": {
+   "x": 4080,
+   "y": 3900,
+   "w": 1280,
+   "h": 1260,
+   "title": "3b · Próxima fatura",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Finny-1-Conjunto.dc.html",
+  "Finny-1b-Editar.dc.html",
+  "Finny-1c-Puxando.dc.html",
+  "Finny-2-Revisao.dc.html",
+  "Finny-2b-Dividir.dc.html",
+  "Finny-3-Resumo.dc.html",
+  "Finny-3b-Proxima-Fatura.dc.html"
+ ],
+ "notes": {
+  "tDS": {
+   "x": 0,
+   "y": -300,
+   "text": "Finny · design system",
+   "kind": "title1",
+   "maxW": 4000
+  },
+  "tApp": {
+   "x": 0,
+   "y": 2540,
+   "text": "Finny · wizard em 3 etapas",
+   "kind": "title1",
+   "maxW": 4000
+  },
+  "dicas": {
+   "x": 4160,
+   "y": 2840,
+   "w": 480,
+   "fill": "teal",
+   "size": "m",
+   "text": "Tudo funciona em Play. Experimente: Editar abre o painel à direita; os cartões ficam agrupados por banco. O ícone de pizza divide um valor com outro cartão. Troque a fonte para Pluggy e clique em Puxar para ver o erro. Dados fictícios."
+  }
+ },
+ "designSystems": []
+}

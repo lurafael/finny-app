@@ -1,0 +1,17 @@
+# Credenciais: nunca vão para o Git
+.env
+.env.*
+!.env.example
+
+# Anotações locais e cópias de segurança
+*.local.md
+design/tela-anterior/
+
+# Ferramentas e sistema
+node_modules/
+.claude/
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db
