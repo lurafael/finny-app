@@ -140,6 +140,26 @@ test('previsão pessoal segue a revisão e mantém cobranças sem vínculo no ge
   assert.match(markdown, /Previsão · Janeiro de 2027[\s\S]*Você[\s\S]*Curso \(3\/3\) \| R\$ 20,50/);
 });
 
+test('antecipações entram no cartão correto e estornos futuros permanecem separados dos fixos', () => {
+  const origem = { id: 'compra', cartao: 'a', nome: 'LOJA TESTE    02/04', tipo: 'parcela', valor: 1500, parcela: '2/4', dataCompra: '2026-10-10' };
+  const antecipadas = [3, 4].map(n => ({
+    ...origem, id: 'parcela-' + n, nome: 'LOJA TESTE    0' + n + '/04', parcela: n + '/4'
+  }));
+  const estornos = [1, 2, 3, 4].map(n => ({
+    ...origem, id: 'estorno-' + n, tipo: 'credito', nome: 'EST PCJ LOJA TESTE -0' + n + '/04', parcela: n + '/4', valor: -1500
+  }));
+  const dados = {
+    previstos: [...antecipadas, ...estornos, { ...estornos[0], cartao: 'b' }],
+    cartoes: [{ id: 'a' }], originais: [origem], tipos: new Map(),
+    selecionadas: [{ raiz: origem.id, valor: origem.valor }]
+  };
+  const geral = montarPrevisao({ ...dados, pessoal: false });
+  assert.equal(geral.filter(l => l.tipo === 'credito').length, 4);
+  assert.equal(geral.reduce((total, linha) => total + linha.valor, 0), -3000);
+  assert.deepEqual(geral.filter(l => l.ultima).map(l => l.id), ['parcela-4']);
+  assert.deepEqual(montarPrevisao({ ...dados, pessoal: true }).map(l => l.id), ['parcela-3', 'parcela-4']);
+});
+
 test('descobre conexões por cursor quando a aplicação permite listar itens', async () => {
   const carregar = simulador();
   const itensConsultados: string[] = [];

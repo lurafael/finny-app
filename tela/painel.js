@@ -559,9 +559,11 @@ function previsaoResumo(g, mes, aba, escolhidos, selecionadas) {
   const linhas = montarPrevisao({ previstos: S.leitura.previsoes?.[mes] ?? [], cartoes: escolhidos,
     originais: S.leitura.lancamentos, selecionadas, tipos: periodo().tipos, pessoal });
   const ultimas = linhas.filter(l => l.ultima);
-  const total = soma(linhas), totalUltimas = soma(ultimas);
+  const creditos = linhas.filter(l => l.tipo === 'credito');
+  const fixos = linhas.filter(l => l.tipo !== 'credito');
+  const total = soma(linhas), totalFixos = soma(fixos), totalUltimas = soma(ultimas);
   const descricao = l => l.nome + (l.parcela ? ' (' + l.parcela + ')' : '');
-  const porCartao = Map.groupBy(linhas, l => l.cartao);
+  const porCartao = Map.groupBy(fixos, l => l.cartao);
   const grupos = escolhidos.filter(c => porCartao.has(c.id)).map(c => {
     const itens = porCartao.get(c.id);
     return {
@@ -577,13 +579,15 @@ function previsaoResumo(g, mes, aba, escolhidos, selecionadas) {
     { titulo: 'Últimas parcelas', total: totalUltimas, cabecalho: ['Lançamento', 'Valor', 'Cartão'],
       linhas: ultimas.map(l => [descricao(l), moeda(l.valor), cartaoTxt(l.cartao)]),
       vazio: 'Nenhuma última parcela nesta previsão.' },
-    { titulo: 'Parcelados e recorrentes', total, grupos,
-      vazio: pessoal ? 'Nenhum lançamento previsto vinculado a você.' : 'Nenhum parcelado ou recorrente disponível para este vencimento.' }
+    { titulo: 'Parcelados e recorrentes', total: totalFixos, grupos,
+      vazio: pessoal ? 'Nenhum lançamento previsto vinculado a você.' : 'Nenhum parcelado ou recorrente disponível para este vencimento.' },
+    ...(creditos.length ? [{ titulo: 'Estornos e créditos previstos', total: soma(creditos), cabecalho: ['Lançamento', 'Valor', 'Cartão'],
+      linhas: creditos.map(l => [l.nome, moeda(l.valor), cartaoTxt(l.cartao)]) }] : [])
   ];
   const vencimento = inicialMaiuscula(mesTxt(mes));
   const demo = S.leitura.fonte === 'demo';
   const nota = (demo ? 'Dados fictícios. ' : 'Valores enviados pela Pluggy, sujeitos a mudança no fechamento. ') +
-    (pessoal ? 'A visão Você usa os vínculos confirmados na revisão. ' : '') +
+    (pessoal ? 'A visão Você usa os vínculos da revisão. Os créditos previstos ficam em Geral. ' : '') +
     'Recorrentes entram quando identificados na revisão e disponíveis neste vencimento.';
   return [
     h('div', { class: 'hero' },
@@ -596,7 +600,7 @@ function previsaoResumo(g, mes, aba, escolhidos, selecionadas) {
         botaoCopiar(linhas.length, () => gerarMarkdownPrevisao({ periodo: vencimento, visao: aba.nome, total, secoes, nota })),
         h('span', { id: 'copia-erro' }))),
     h('div', { class: 'grid2' },
-      cartaoLimite(g, 'Parcelados e recorrentes', total, g.limiteFixos),
+      cartaoLimite(g, 'Parcelados e recorrentes', totalFixos, g.limiteFixos),
       h('div', { class: 'card lim-card' },
         h('div', { class: 'row previsao-ultimas-topo' },
           h('strong', { text: 'Últimas parcelas' }),

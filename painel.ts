@@ -89,7 +89,7 @@ function preparar(dados: Importacao) {
   const previsoes: Record<string, ReturnType<typeof normalizar>[]> = {};
   for (const { contaId, mes, transacao } of dados.previstos) {
     const linha = detalhar(transacao);
-    if (!linha || linha.pagamento || linha.ajuste || linha.valor <= 0 || !transacao.id || ids.has(transacao.id)) continue;
+    if (!linha || linha.pagamento || !linha.valor || (linha.valor > 0 && linha.ajuste) || !transacao.id || ids.has(transacao.id)) continue;
     const id = contaId + '/' + linha.final;
     if (!cartoes.has(id)) continue;
     ids.add(transacao.id);
