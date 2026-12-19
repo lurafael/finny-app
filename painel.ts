@@ -45,7 +45,7 @@ function amostra(mes: string): Importacao {
         creditCardMetadata: { ...meta, billId: undefined, billForecastDate: vencimento, installmentNumber: numero } }
     }];
   }));
-  return { contas, faturas, transacoes, previstos };
+  return { contas, faturas, transacoes, abertas: [], previstos };
 }
 
 function normalizar(t: Importacao['transacoes'][number], cartao: string, linha: NonNullable<ReturnType<typeof detalhar>>) {
@@ -63,14 +63,21 @@ function preparar(dados: Importacao) {
   const cartoes = new Map<string, { id: string; nome: string; final: string }>();
   const faturas = new Map(dados.faturas.map(f => [f.id, f.contaId]));
   const faturasVistas = new Set<string>();
+  const contasAbertas = new Set<string>();
   const ids = new Set<string>();
   const avisos = new Set<string>();
+  const bancoDaConta = (id: string) => {
+    const conta = dados.contas.get(id);
+    return String(conta?.banco || conta?.marketingName || conta?.name || 'Banco não informado').trim();
+  };
   const lancamentos = [];
-  for (const t of dados.transacoes) {
+  const registros = dados.transacoes.flatMap(t => {
+    const contaId = faturas.get(t.creditCardMetadata?.billId);
+    return contaId ? [{ contaId, transacao: t }] : [];
+  });
+  for (const { contaId, transacao: t } of [...registros, ...dados.abertas]) {
     const faturaId = t.creditCardMetadata?.billId;
-    const contaId = faturas.get(faturaId);
-    if (!contaId) continue;
-    faturasVistas.add(faturaId);
+    if (faturaId) faturasVistas.add(faturaId);
     const linha = detalhar(t);
     if (!t.id || !linha) {
       avisos.add('Alguns lançamentos vieram sem ID ou valor em reais e ficaram fora da seleção.');
@@ -78,33 +85,37 @@ function preparar(dados: Importacao) {
     }
     if (ids.has(t.id) || linha.pagamento) continue;
     ids.add(t.id);
-    const conta = dados.contas.get(contaId);
+    if (!faturaId) contasAbertas.add(contaId);
     const id = contaId + '/' + linha.final;
     if (!cartoes.has(id)) {
-      const nome = String(conta?.banco || conta?.marketingName || conta?.name || 'Banco não informado').trim();
-      cartoes.set(id, { id, nome, final: linha.final });
+      cartoes.set(id, { id, nome: bancoDaConta(contaId), final: linha.final });
     }
     lancamentos.push(normalizar(t, id, linha));
   }
   const previsoes: Record<string, ReturnType<typeof normalizar>[]> = {};
   for (const { contaId, mes, transacao } of dados.previstos) {
     const linha = detalhar(transacao);
-    if (!linha || linha.pagamento || linha.ajuste || linha.valor <= 0 || !transacao.id || ids.has(transacao.id)) continue;
+    if (!linha || linha.pagamento || !linha.valor || (linha.valor > 0 && linha.ajuste) || !transacao.id || ids.has(transacao.id)) continue;
     const id = contaId + '/' + linha.final;
     if (!cartoes.has(id)) continue;
     ids.add(transacao.id);
     (previsoes[mes] ??= []).push(normalizar(transacao, id, linha));
   }
-  if (!faturas.size) avisos.add('Nenhuma fatura encontrada para o mês de vencimento.');
+  if (!faturas.size && !contasAbertas.size) avisos.add('Nenhuma fatura ou lançamento em aberto encontrado para este vencimento.');
   else if (faturasVistas.size < faturas.size) avisos.add('Algumas faturas vieram sem lançamentos vinculados.');
-  if (new Set(faturas.values()).size < dados.contas.size && faturas.size) avisos.add('Algumas contas de cartão não retornaram fatura para este vencimento.');
+  if (contasAbertas.size) avisos.add('Este vencimento inclui lançamentos de faturas em aberto. Valores podem mudar no fechamento.');
+  const contasFechadas = new Set(faturas.values());
+  const cobertura = contasFechadas.size + contasAbertas.size;
+  if (cobertura && cobertura < dados.contas.size) avisos.add('Algumas contas de cartão não retornaram fatura ou lançamentos em aberto para este vencimento.');
+  const totaisOficiais = dados.faturas.map(f =>
+    f.totalAmountCurrencyCode === 'BRL' && Number.isFinite(f.totalAmount) ? Math.round(f.totalAmount * 100) : null);
   if ([...cartoes.values()].some(c => c.final === 'Sem final')) avisos.add('A Pluggy omitiu o final de alguns lançamentos. Eles aparecem na própria conta em “Sem final”.');
   return {
     cartoes: [...cartoes.values()].sort((a, b) => a.nome.localeCompare(b.nome) || a.final.localeCompare(b.final)),
     lancamentos: lancamentos.sort((a, b) => b.data.localeCompare(a.data)),
     previsoes,
-    totalFaturas: dados.faturas.length && dados.faturas.every(f => f.totalAmountCurrencyCode === 'BRL' && Number.isFinite(f.totalAmount))
-      ? dados.faturas.reduce((total, f) => total + Math.round(f.totalAmount * 100), 0) : null,
+    totalFaturas: contasFechadas.size === dados.contas.size && totaisOficiais.every(total => total !== null)
+      ? totaisOficiais.reduce((total, valor) => total + valor, 0) : null,
     avisos: [...avisos]
   };
 }
@@ -143,7 +154,7 @@ const server = createServer(async (req, res) => {
         throw new Error('Preencha PLUGGY_CLIENT_ID e PLUGGY_CLIENT_SECRET no .env.');
       }
       const dados = fonte === 'demo' ? amostra(mes)
-        : await importar({ clientId: clientId!, clientSecret: clientSecret!, itemIds, mesesPrevisao: mesesSeguintes(mes) }, mes);
+        : await importar({ clientId: clientId!, clientSecret: clientSecret!, itemIds, incluirAberta: true, mesesPrevisao: mesesSeguintes(mes) }, mes);
       res.end(JSON.stringify(preparar(dados)));
     } catch (erro) {
       const mensagem = erro instanceof TypeError ? 'Falha de comunicação com a Pluggy. Tente carregar novamente.'

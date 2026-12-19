@@ -162,6 +162,8 @@ body.f{min-height:100vh;display:flex;flex-direction:column}
 .dialog-corpo{padding:12px 22px;gap:14px;min-height:0;overflow:auto;overscroll-behavior:contain}
 .dialog-lancamento{gap:12px;padding:10px 12px;border-radius:var(--radius);background:#F7F7FA}
 .dialog-cartao{width:48px;height:31px;border-radius:var(--radius);flex:none}
+.dialog-valor .money{min-width:0}
+.dialog-valor .btn{height:52px;flex:none}
 .barra-rateio{height:8px;gap:0;overflow:hidden;border-radius:var(--radius)}
 .barra-rateio>div{height:100%;transition:width .35s ease}
 .dialog-acoes{padding:12px 22px;justify-content:flex-end;flex-wrap:wrap;flex:none;border-top:1px solid #F0F0F3}

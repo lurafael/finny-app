@@ -559,9 +559,11 @@ function previsaoResumo(g, mes, aba, escolhidos, selecionadas) {
   const linhas = montarPrevisao({ previstos: S.leitura.previsoes?.[mes] ?? [], cartoes: escolhidos,
     originais: S.leitura.lancamentos, selecionadas, tipos: periodo().tipos, pessoal });
   const ultimas = linhas.filter(l => l.ultima);
-  const total = soma(linhas), totalUltimas = soma(ultimas);
+  const creditos = linhas.filter(l => l.tipo === 'credito');
+  const fixos = linhas.filter(l => l.tipo !== 'credito');
+  const total = soma(linhas), totalFixos = soma(fixos), totalUltimas = soma(ultimas);
   const descricao = l => l.nome + (l.parcela ? ' (' + l.parcela + ')' : '');
-  const porCartao = Map.groupBy(linhas, l => l.cartao);
+  const porCartao = Map.groupBy(fixos, l => l.cartao);
   const grupos = escolhidos.filter(c => porCartao.has(c.id)).map(c => {
     const itens = porCartao.get(c.id);
     return {
@@ -577,13 +579,15 @@ function previsaoResumo(g, mes, aba, escolhidos, selecionadas) {
     { titulo: 'Últimas parcelas', total: totalUltimas, cabecalho: ['Lançamento', 'Valor', 'Cartão'],
       linhas: ultimas.map(l => [descricao(l), moeda(l.valor), cartaoTxt(l.cartao)]),
       vazio: 'Nenhuma última parcela nesta previsão.' },
-    { titulo: 'Parcelados e recorrentes', total, grupos,
-      vazio: pessoal ? 'Nenhum lançamento previsto vinculado a você.' : 'Nenhum parcelado ou recorrente disponível para este vencimento.' }
+    { titulo: 'Parcelados e recorrentes', total: totalFixos, grupos,
+      vazio: pessoal ? 'Nenhum lançamento previsto vinculado a você.' : 'Nenhum parcelado ou recorrente disponível para este vencimento.' },
+    ...(creditos.length ? [{ titulo: 'Estornos e créditos previstos', total: soma(creditos), cabecalho: ['Lançamento', 'Valor', 'Cartão'],
+      linhas: creditos.map(l => [l.nome, moeda(l.valor), cartaoTxt(l.cartao)]) }] : [])
   ];
   const vencimento = inicialMaiuscula(mesTxt(mes));
   const demo = S.leitura.fonte === 'demo';
   const nota = (demo ? 'Dados fictícios. ' : 'Valores enviados pela Pluggy, sujeitos a mudança no fechamento. ') +
-    (pessoal ? 'A visão Você usa os vínculos confirmados na revisão. ' : '') +
+    (pessoal ? 'A visão Você usa os vínculos da revisão. Os créditos previstos ficam em Geral. ' : '') +
     'Recorrentes entram quando identificados na revisão e disponíveis neste vencimento.';
   return [
     h('div', { class: 'hero' },
@@ -596,7 +600,7 @@ function previsaoResumo(g, mes, aba, escolhidos, selecionadas) {
         botaoCopiar(linhas.length, () => gerarMarkdownPrevisao({ periodo: vencimento, visao: aba.nome, total, secoes, nota })),
         h('span', { id: 'copia-erro' }))),
     h('div', { class: 'grid2' },
-      cartaoLimite(g, 'Parcelados e recorrentes', total, g.limiteFixos),
+      cartaoLimite(g, 'Parcelados e recorrentes', totalFixos, g.limiteFixos),
       h('div', { class: 'card lim-card' },
         h('div', { class: 'row previsao-ultimas-topo' },
           h('strong', { text: 'Últimas parcelas' }),
@@ -826,8 +830,18 @@ function calcRt() {
 function montarRt() {
   const d = S.rt, c = calcRt(), co = cartao(c.l.cartao);
   const valor = h('input', { id: 'rt-v', class: 'inp tn', value: d.valor, inputmode: 'decimal', autocomplete: 'off', style: { height: '52px', 'font-size': '20px', 'font-weight': '600' } });
-  valor.addEventListener('input', () => { d.valor = valor.value; atualizarRt(); });
+  const atualizarValor = () => { d.valor = valor.value; atualizarRt(); };
+  valor.addEventListener('input', atualizarValor);
   valor.addEventListener('keydown', e => { if (e.key === 'Enter') aplicarRt(); });
+  const metade = h('button', { type: 'button', class: 'btn line',
+    disabled: Math.abs(c.orig) < 2, 'aria-label': 'Preencher metade do valor',
+    onclick: () => {
+      valor.value = (Math.round(Math.abs(c.orig) / 2) / 100).toFixed(2).replace('.', ',');
+      atualizarValor();
+      valor.focus({ preventScroll: true });
+      valor.select();
+    }
+  }, 'Metade');
   const aplicar = h('button', { type: 'button', class: 'btn gold', style: { 'min-width': '140px' }, onclick: aplicarRt }, 'Aplicar');
   const caixaD = h('div', { class: 'dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rt-t' },
     h('div', { class: 'row dialog-cabeca' },
@@ -839,7 +853,10 @@ function montarRt() {
         h('span', { class: 'dialog-cartao', style: { background: skin(co.id).bg } }),
         h('span', { class: 'col grow', style: { gap: '2px' } }, h('span', { style: { 'font-weight': '600' }, text: c.l.nome }), h('span', { class: 'mut tn', style: { 'font-size': '13px' }, text: co.nome + ' ' + finalTxt(co.final) })),
         h('span', { class: 'dsp tn', style: { 'font-size': '20px', 'font-weight': '600' }, text: moeda(c.orig) })),
-      h('div', { class: 'fld' }, h('label', { class: 'lab', for: 'rt-v', text: 'Fica no ' + finalTxt(co.final) }), h('div', { class: 'money' }, h('span', { text: 'R$' }), valor), h('div', { id: 'rt-erro' })),
+      h('div', { class: 'fld' },
+        h('label', { class: 'lab', for: 'rt-v', text: 'Fica no ' + finalTxt(co.final) }),
+        h('div', { class: 'row dialog-valor' }, h('div', { class: 'money grow' }, h('span', { text: 'R$' }), valor), metade),
+        h('div', { id: 'rt-erro' })),
       h('div', { class: 'col', style: { gap: '8px' } },
         h('div', { class: 'row barra-rateio' }, h('div', { id: 'rt-w1', style: { background: '#0E0E10' } }), h('div', { id: 'rt-w2', style: { background: '#B39049' } })),
         h('div', { class: 'row', style: { 'justify-content': 'space-between', 'font-size': '13px' } },

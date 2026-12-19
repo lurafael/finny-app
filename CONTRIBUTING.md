@@ -8,6 +8,8 @@ Obrigado por querer melhorar o Finny. O projeto é pequeno de propósito: sem de
 2. Rode `npm test` e `npm run demo` para confirmar que tudo passa na sua máquina.
 3. Para mexer na tela, rode `npm start` e use a fonte **Demonstração**. Ela não precisa de credenciais.
 
+A suíte automatizada usa dados fictícios e cobre a importação paginada, faturas abertas e fechadas, pagamentos e estornos, previsão e exportação por destino. Ao testar mudanças no painel, passe também pelas três etapas em **Demonstração** e confira o Markdown da aba selecionada.
+
 ## Regras do código
 
 - **Sem dependências.** Se precisar de algo, escreva a menor versão que resolve.

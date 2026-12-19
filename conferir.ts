@@ -8,7 +8,7 @@ const cent = (x: number) => Math.sign(x) * Math.round((Math.abs(x) + Number.EPSI
 function normal(s: string) {
   return s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toUpperCase().replace(/\s+/g,' ').trim();
 }
-export async function importar(config: { clientId: string; clientSecret: string; itemId?: string; itemIds?: string[]; mesesPrevisao?: string[] }, mes: string, call: Call = fetch) {
+export async function importar(config: { clientId: string; clientSecret: string; itemId?: string; itemIds?: string[]; mesesPrevisao?: string[]; incluirAberta?: boolean }, mes: string, call: Call = fetch) {
   async function request(path: string, init?: RequestInit) {
     const resp = await call(BASE + path, { ...init, redirect:'error', signal: AbortSignal.timeout(20_000) });
     if (!resp.ok) throw new Error('Pluggy respondeu HTTP ' + resp.status + ' em ' + path.split('?')[0] + '.');
@@ -71,25 +71,31 @@ export async function importar(config: { clientId: string; clientSecret: string;
   }
   const faturas: Json[] = [];
   const transacoes: Json[] = [];
+  const abertas: { contaId: string; transacao: Json }[] = [];
   const mesesPrevisao = new Set(config.mesesPrevisao);
   const previstos: { contaId: string; mes: string; transacao: Json }[] = [];
   if (!contas.size) throw new Error('Nenhuma conta de cartão retornada. Confira o consentimento e a sincronização.');
   for (const conta of contas.values()) {
     const bills = (await paginas('/bills','accountId',conta.id)).filter(b => String(b.dueDate ?? '').slice(0,7) === mes);
-    if (!bills.length) continue;
+    if (!bills.length && !config.incluirAberta) continue;
     faturas.push(...bills.map(b => ({ ...b, contaId: conta.id })));
     const ids = new Set(bills.map(b => b.id));
     for await (const lote of cursor('/v2/transactions', '?' + new URLSearchParams({accountId:conta.id}))) {
       for (const tx of lote) {
         const meta = tx.creditCardMetadata;
         if (ids.has(meta?.billId)) transacoes.push(tx);
-        else if (tx.status === 'PENDING' && !meta?.billId && mesesPrevisao.has(meta?.billForecastDate)) {
-          previstos.push({ contaId: conta.id, mes: meta.billForecastDate, transacao: tx });
+        else if (tx.status === 'PENDING' && !meta?.billId) {
+          const vencimento = meta?.billForecastDate;
+          if (config.incluirAberta && !bills.length && vencimento === mes) {
+            abertas.push({ contaId: conta.id, transacao: tx });
+          } else if (mesesPrevisao.has(vencimento)) {
+            previstos.push({ contaId: conta.id, mes: vencimento, transacao: tx });
+          }
         }
       }
     }
   }
-  return { contas, faturas, transacoes, previstos };
+  return { contas, faturas, transacoes, abertas, previstos };
 }
 
 export function detalhar(t: Json) {
@@ -100,7 +106,7 @@ export function detalhar(t: Json) {
   const desc = normal(String(t.descriptionRaw ?? t.description ?? ''));
   const pagamento = valor < 0 && (t.category === 'Credit card payment' || t.operationType === 'PAGAMENTO_FATURA' ||
     /^PAGAMENTO ON[ -]?LINE$/.test(desc) ||
-    /^(PAGAMENTO (DE |DA )?FATURA|PAGAMENTO RECEBIDO|PAGAMENTO EM |PAGAMENTO COM SALDO|DEB(ITO)? AUTOM.{0,12}FATURA)/.test(desc));
+    /^(PAGAMENTO (DE |DA )?FATURA|PAGAMENTO RECEBIDO|PAGAMENTO EM |PAGAMENTO COM SALDO|DEB(ITO)?\.? AUTOM.{0,12}\bFATURA)/.test(desc));
   const raw = typeof m.cardNumber === 'string' ? m.cardNumber.replace(/\D/g,'') : '';
   return {
     valor, pagamento, desc, final: raw.length >= 4 ? raw.slice(-4) : 'Sem final',
