@@ -18,4 +18,6 @@ body:
     attributes:
       label: Princípios do projeto
       options:
-        - label: Continua sem dependências e sem salvar dados bancários em disco.
+        - label: Preserva o funcionamento local e sem dependências de produção.
+        - label: Se envolver persistência, limita o SQLite planejado a configurações e decisões da revisão.
+        - label: Mantém credenciais, números completos de cartão, faturas completas e respostas brutas da Pluggy fora do armazenamento local.

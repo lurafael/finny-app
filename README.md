@@ -59,7 +59,7 @@ Estornos e créditos pendentes reduzem o total de **Geral** no vencimento previs
 
 ## Conecte seus cartões pela Pluggy
 
-O Finny não tem banco de dados próprio. Quem guarda as conexões com os bancos é a **Pluggy**, uma plataforma de Open Finance. O Finny só lê, sob demanda, as faturas que a Pluggy devolve. Para isso ele precisa de três informações, que vão no arquivo `.env`:
+A **Pluggy**, uma plataforma de Open Finance, guarda as conexões com os bancos. O Finny consulta as faturas sob demanda. Para isso, usa as variáveis abaixo no arquivo `.env`:
 
 | Variável | O que é |
 | --- | --- |
@@ -174,7 +174,9 @@ A aba **Geral** mostra parcelados e recorrentes, compras do mês, líquido pesso
 
 </details>
 
-Conjuntos, destinos, marcações e divisões ficam na memória da aba até recarregar ou fechar a página.
+Na versão atual, conjuntos, limites e decisões da revisão ficam na memória da aba até recarregar ou fechar a página.
+
+A [persistência local planejada](.specs/features/persistencia-local-revisao/spec.md) usa SQLite apenas para configurações e decisões da revisão. Para reabrir a fatura completa, o Finny continua consultando a Pluggy. Se houver indisponibilidade, mostra um aviso e os dados disponíveis para o vencimento escolhido. A demonstração continua usando apenas a memória.
 
 ## Conferência pelo terminal
 
@@ -220,13 +222,14 @@ Algumas decisões do projeto:
 
 - **Sem framework e sem build.** O Node 22.18 roda TypeScript direto, e a tela é JavaScript puro em módulos.
 - **Dinheiro em centavos inteiros**, para que `0,1 + 0,2` nunca vire `0,30000000000000004`.
-- **Estado mínimo.** Totais, contagens e limites são sempre calculados, nunca guardados.
+- **Estado mínimo.** Totais e contagens são calculados a partir dos lançamentos e das decisões da revisão.
 
 ## Segurança e privacidade
 
 - O servidor escuta só em `127.0.0.1`, recusa outros cabeçalhos `Host` e aceita apenas `GET`.
 - As credenciais ficam no servidor. O navegador nunca as recebe.
-- Nada é gravado em disco, e nenhuma rota move dinheiro ou envia Pix.
+- A persistência planejada guarda apenas configurações e decisões da revisão. Credenciais, números completos de cartão, faturas completas e respostas brutas da Pluggy ficam fora do SQLite.
+- Nenhuma rota move dinheiro ou envia Pix.
 - A página usa Content-Security-Policy e mostra textos dos bancos sem interpretar HTML.
 
 As fontes Inter e Inter Tight vêm do Google Fonts. Nenhum dado da fatura vai junto, mas o Google recebe o pedido da fonte. Para bloquear isso, baixe as fontes para `tela/` e ajuste o CSP em `painel.ts`.

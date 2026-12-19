@@ -1,6 +1,6 @@
 # Como contribuir
 
-Obrigado por querer melhorar o Finny. O projeto é pequeno de propósito: sem dependências, sem build e sem banco de dados. Toda contribuição deve manter isso.
+O Finny roda localmente, sem dependências de produção e sem etapa de build. A [persistência planejada](.specs/features/persistencia-local-revisao/spec.md) usa o SQLite da biblioteca padrão do Node para configurações e decisões de revisão. Na versão atual, esses dados ainda ficam em memória.
 
 ## Antes de começar
 
@@ -14,7 +14,7 @@ A suíte automatizada usa dados fictícios e cobre a importação paginada, fatu
 
 - **Sem dependências.** Se precisar de algo, escreva a menor versão que resolve.
 - **Dinheiro em centavos inteiros.** Converta na entrada e formate só na saída.
-- **A tela nunca muda os dados da API.** Ajustes ficam em `periodos` e são aplicados por `alocacoes()`.
+- **As decisões da revisão são locais.** Preserve os lançamentos da API e calcule o resumo a partir dos dados recebidos e dos ajustes. Para testar persistência, use um banco temporário com dados fictícios.
 - **Texto entra por `textContent`**, nunca por `innerHTML`.
 - **Nada de estilo inline.** O CSP bloqueia; use classes em `tela/painel.css` ou `style.setProperty`.
 - **Acessibilidade conta como funcionalidade.** Componente novo precisa de teclado, foco visível e rótulo para leitor de tela.
@@ -36,6 +36,9 @@ Crie um branch por mudança (`feat/ordenar-por-valor`, `fix/total-divisao`) e ab
 Nunca anexe em issues, PRs ou capturas de tela:
 
 - o arquivo `.env`, o Client Secret ou uma `apiKey`;
+- arquivos SQLite de uso real ou seus arquivos auxiliares;
 - faturas, extratos, nomes de estabelecimentos ou finais de cartão reais.
+
+Mantenha credenciais, números completos de cartão, faturas completas e respostas brutas da Pluggy fora do banco local de revisão.
 
 Para mostrar um problema, reproduza com a fonte **Demonstração**.
