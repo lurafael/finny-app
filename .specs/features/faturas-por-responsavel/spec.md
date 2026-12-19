@@ -148,6 +148,8 @@ Esta regra se aplica à aba individual do responsável no vencimento que está e
 16. **VIS-16** WHEN a pessoa abre a aba de alguém com um limite THEN o Finny SHALL mostrar o resumo detalhado com uma categoria sem barra, como em `captures/Finny-3-Um-Limite.png`.
 17. **VIS-17** WHEN a pessoa abre a aba de alguém sem limites THEN o Finny SHALL mostrar o resumo compacto, como em `captures/Finny-3-Sem-Limite.png`.
 18. **VIS-18** WHEN a pessoa escolhe um vencimento futuro no Resumo THEN o Finny SHALL mostrar a previsão, como em `captures/Finny-3b-Proxima-Fatura.png`.
+19. **VIS-19** WHEN a pessoa abre o campo Responsável de uma compra de uma só pessoa THEN o Finny SHALL mostrar abaixo do campo as pessoas e, depois de uma linha, "Dividir com" cada uma das demais, como em `captures/Finny-2f-Menu-Pessoa.png`.
+20. **VIS-20** WHEN a pessoa abre o campo Responsável de uma compra dividida THEN o Finny SHALL mostrar abaixo do campo o valor de cada um, **Editar divisão** e **Desfazer divisão**, como em `captures/Finny-2g-Menu-Dividida.png`.
 
 ## Differences from the source
 
@@ -166,6 +168,8 @@ None - the product matches the source
 - ![Finny-2e-Valor-Invalido](captures/Finny-2e-Valor-Invalido.png) - binding - o erro junto dos campos
 - ![Finny-2c-Lembradas](captures/Finny-2c-Lembradas.png) - binding - a origem das decisões, as perguntas, as recorrentes que não vieram e a opção Só neste mês depois de uma troca
 - ![Finny-2d-Pessoa-Desligada](captures/Finny-2d-Pessoa-Desligada.png) - binding - o aviso e apenas os cartões que CART-04 permite
+- ![Finny-2f-Menu-Pessoa](captures/Finny-2f-Menu-Pessoa.png) - binding - o menu aberto com as opções de dividir
+- ![Finny-2g-Menu-Dividida](captures/Finny-2g-Menu-Dividida.png) - binding - o menu aberto de uma compra dividida
 - ![Finny-3-Geral](captures/Finny-3-Geral.png) - binding - a aba Geral
 - ![Finny-3-Geral-Parcial](captures/Finny-3-Geral-Parcial.png) - binding - o resumo parcial
 - ![Finny-3-Dois-Limites](captures/Finny-3-Dois-Limites.png) - binding - o resumo detalhado

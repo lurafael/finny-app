@@ -162,6 +162,24 @@
    "title": "2e · Valor inválido na divisão",
    "expand": "fill",
    "is_interactive": true
+  },
+  "Finny-2f-Menu-Pessoa.dc.html": {
+   "x": 8280,
+   "y": 1663,
+   "w": 1280,
+   "h": 1244,
+   "title": "2f · Menu aberto, dividir com alguém",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-2g-Menu-Dividida.dc.html": {
+   "x": 9640,
+   "y": 1663,
+   "w": 1280,
+   "h": 1244,
+   "title": "2g · Menu aberto, compra dividida",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
@@ -176,6 +194,8 @@
   "Finny-2c-Lembradas.dc.html",
   "Finny-2d-Pessoa-Desligada.dc.html",
   "Finny-2e-Valor-Invalido.dc.html",
+  "Finny-2f-Menu-Pessoa.dc.html",
+  "Finny-2g-Menu-Dividida.dc.html",
   "Finny-3-Geral.dc.html",
   "Finny-3-Geral-Parcial.dc.html",
   "Finny-3-Dois-Limites.dc.html",
