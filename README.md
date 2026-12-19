@@ -124,7 +124,7 @@ Escolha a fonte **Pluggy**, o mês de **vencimento** da fatura e clique em **Pux
 
 O mês selecionado é o vencimento do ciclo do cartão. Enquanto o banco ainda não enviou a fatura fechada, o painel usa os lançamentos pendentes que a Pluggy atribuiu a esse vencimento. Assim que chega a fatura fechada, passam a valer os lançamentos vinculados a ela.
 
-A revisão usa os lançamentos da Pluggy. O fechamento de caixa no Markdown usa o total informado pela Pluggy para as faturas fechadas do conjunto, quando todos os cartões carregados estão incluídos.
+A revisão usa os lançamentos detalhados da Pluggy. O líquido reflete as linhas marcadas e os destinos da revisão. O fechamento de caixa no Markdown usa o total oficial das faturas fechadas quando todos os cartões carregados estão no conjunto. Esses valores têm bases diferentes. O total oficial pode incluir saldo anterior, pagamentos e outros créditos, e o banco pode enviar o total com detalhamento parcial.
 
 ## Como usar
 
@@ -176,7 +176,7 @@ Conjuntos, destinos, marcações e divisões ficam na memória da aba até recar
 
 ## Conferência pelo terminal
 
-Além do painel, o Finny confere uma fatura direto no terminal e compara com o total do PDF do banco:
+O comando de conferência lê a conexão indicada em `PLUGGY_ITEM_ID` e mostra o subtotal dos lançamentos e o total oficial da API. A comparação com o PDF é opcional. Ela usa o subtotal dos lançamentos revisáveis, que pode diferir do total da fatura quando há saldo anterior, pagamentos ou outros créditos.
 
 ```bash
 npm run demo                                         # dados fictícios, sem internet
@@ -190,7 +190,7 @@ O `--mes` é o mês de **vencimento**, não o da compra. O relatório mostra só
 | Comando | O que faz |
 | --- | --- |
 | `npm start` | Abre o painel em http://127.0.0.1:4173 |
-| `npm test` | Roda os testes do domínio |
+| `npm test` | Roda os testes de importação, revisão, exportação e da rota do painel com dados simulados |
 | `npm run demo` | Conferência no terminal com dados fictícios |
 | `npm run conferir -- --mes AAAA-MM` | Conferência no terminal com seus dados |
 | `node design/serve-preview.mjs` | Abre a folha de estilos em http://127.0.0.1:4190 e o [protótipo de previsão](http://127.0.0.1:4190/Finny-3b-Proxima-Fatura.html) |
@@ -200,7 +200,7 @@ O `--mes` é o mês de **vencimento**, não o da compra. O relatório mostra só
 ```text
 finny/
 ├── conferir.ts          integração com a Pluggy e regras de negócio (valores, parcelas, pagamentos)
-├── conferir.test.ts     testes do domínio
+├── conferir.test.ts     testes de domínio e da API local do painel
 ├── painel.ts            servidor local: entrega a tela e a rota /api/fatura
 ├── tela/
 │   ├── index.html       esqueleto da página

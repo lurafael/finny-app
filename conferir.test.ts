@@ -1,5 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {once} from 'node:events';
+import {createServer} from 'node:net';
+import {fileURLToPath} from 'node:url';
 import {importar, analisar, detalhar, simulador} from './conferir.ts';
 import {gerarMarkdown, gerarMarkdownPrevisao, montarRelatorio, ordemRevisao} from './tela/markdown.js';
 import {mesesSeguintes, montarPrevisao} from './tela/previsao.js';
@@ -97,7 +101,11 @@ test('sinaliza falta de final, duplicata e diferença do PDF sem chutar titular'
   assert.equal(r.grupos.get('Sem final')?.valor,5000);
   assert.deepEqual(r.faltam,['8890']);
   assert.equal(r.total,23500);
-  assert.equal(r.avisos.length,4);
+  const avisos = r.avisos.join('\n');
+  assert.match(avisos, /Lançamento repetido/);
+  assert.match(avisos, /Há lançamentos sem final/);
+  assert.match(avisos, /Finais esperados não encontrados: 8890/);
+  assert.match(avisos, /Diferença com o PDF/);
 });
 test('mês sem fatura é uma pendência, não gasto zero confirmado', async()=>{
   const d=await importar(config,'2027-01',simulador());
@@ -219,4 +227,71 @@ test('descobre conexões por cursor quando a aplicação permite listar itens', 
   assert.deepEqual(itensConsultados, ['item-a', 'item-b']);
   assert.ok(contas.has('demo-account'));
   assert.equal(faturas.length, 1);
+});
+
+test('painel mantém o total oficial separado da revisão e troca para o ciclo em aberto', { timeout: 10000 }, async t => {
+  const reserva = createServer().listen(0, '127.0.0.1');
+  await once(reserva, 'listening');
+  const endereco = reserva.address();
+  assert.ok(endereco && typeof endereco !== 'string');
+  await new Promise<void>(resolve => reserva.close(() => resolve()));
+
+  const programa = `
+    import { simulador } from './conferir.ts';
+    const carregar = simulador();
+    globalThis.fetch = async (url, init) => {
+      const resposta = await carregar(url, init);
+      const rota = new URL(url).pathname;
+      if (rota === '/bills') {
+        const pagina = await resposta.json();
+        pagina.results[0].totalAmount = 300;
+        return Response.json(pagina);
+      }
+      if (rota !== '/v2/transactions') return resposta;
+      const pagina = await resposta.json();
+      if (!pagina.next) pagina.results.push({
+        id: 'jan', description: 'Compra em aberto', amount: 42.50, currencyCode: 'BRL',
+        status: 'PENDING', creditCardMetadata: { cardNumber: '4021', billForecastDate: '2027-01' },
+      });
+      return Response.json(pagina);
+    };
+    await import('./painel.ts');
+  `;
+  const painel = spawn(process.execPath, ['--input-type=module', '-e', programa], {
+    cwd: fileURLToPath(new URL('.', import.meta.url)),
+    env: {
+      ...process.env, PAINEL_PORTA: String(endereco.port), PLUGGY_CLIENT_ID: 'demo',
+      PLUGGY_CLIENT_SECRET: 'demo', PLUGGY_ITEM_IDS: '', PLUGGY_ITEM_ID: 'demo',
+    },
+  });
+  const saida = once(painel, 'close');
+  t.after(async () => {
+    painel.kill();
+    await saida;
+  });
+  const pronto = await Promise.race([once(painel.stdout, 'data'), saida]);
+  assert.match(String(pronto[0]), /Painel disponível/);
+  const base = 'http://127.0.0.1:' + endereco.port;
+
+  const [dez, jan, invalido] = await Promise.all([
+    fetch(base + '/api/fatura?fonte=pluggy&mes=2026-12'),
+    fetch(base + '/api/fatura?fonte=pluggy&mes=2027-01'),
+    fetch(base + '/api/fatura?fonte=pluggy&mes=2026-13'),
+  ]);
+  assert.equal(dez.status, 200);
+  assert.equal(jan.status, 200);
+  assert.equal(invalido.status, 400);
+  const fechada = await dez.json();
+  assert.equal(fechada.totalFaturas, 30000);
+  assert.equal(fechada.lancamentos.length, 5);
+  assert.equal(fechada.lancamentos.reduce((total: number, linha: { valor: number }) => total + linha.valor, 0), 23500);
+  assert.ok(fechada.lancamentos.some((linha: { tipo: string; valor: number }) => linha.tipo === 'credito' && linha.valor === -1500));
+  assert.ok(fechada.lancamentos.every((linha: { id: string }) => linha.id !== '6' && linha.id !== 'jan'));
+  assert.deepEqual(fechada.previsoes['2027-01'].map((linha: { id: string }) => linha.id), ['jan']);
+
+  const aberta = await jan.json();
+  assert.equal(aberta.totalFaturas, null);
+  assert.equal(aberta.lancamentos.length, 1);
+  assert.equal(aberta.lancamentos[0].valor, 4250);
+  assert.equal(aberta.lancamentos[0].pendente, true);
 });
