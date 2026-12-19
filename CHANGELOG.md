@@ -10,7 +10,7 @@
 - Exportação no modelo Controle de Faturas - LÍQUIDO com totais por banco e por responsável.
 - Abas de previsão dos dois próximos vencimentos com dados da Pluggy, últimas parcelas, limite de fixos e exportação em Markdown nas visões Geral e Você.
 - Estornos e créditos pendentes descontados do total previsto em Geral, com tabela própria. Parcelas com a numeração no nome podem herdar os vínculos da revisão.
-- Remoção de capturas e protótipos desatualizados.
+- Capa e capturas do README atualizadas com dados fictícios. Remoção de protótipos desatualizados.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/img/capa.jpg" alt="Finny: sua fatura de cartão conferida em três passos, com uma prévia do próximo vencimento" width="100%">
+</p>
+
 <h1 align="center">Finny</h1>
 
 <p align="center">
@@ -50,6 +54,8 @@ Na etapa **Resumo**, as abas de vencimento mostram as parcelas pendentes que a P
 **Geral** mostra as cobranças previstas dos cartões do conjunto. **Você** usa os vínculos da revisão, inclusive a proporção das divisões. Cobranças que não puderam ser vinculadas aparecem só em **Geral**. A cobertura varia conforme o banco, e os valores podem mudar até o fechamento.
 
 Estornos e créditos pendentes reduzem o total de **Geral** no vencimento previsto pela Pluggy e aparecem em uma tabela própria. O limite de fixos continua mostrando o bruto de parcelados e recorrentes. Quando o banco vincula o crédito à fatura definitiva, ele entra na revisão normal daquele vencimento.
+
+<img src="docs/img/tela-previsao.jpg" alt="Previsão de janeiro com as abas Geral e Você, o limite de fixos e as últimas parcelas, em dados fictícios" width="100%">
 
 ## Conecte seus cartões pela Pluggy
 
@@ -124,7 +130,11 @@ Escolha a fonte **Pluggy**, o mês de **vencimento** da fatura e clique em **Pux
 
 Um conjunto é um grupo de cartões que vira um resumo. Comece com **Meus cartões**, que já inclui todos, e crie outros em **Novo conjunto** (por exemplo, os cartões de quem divide a fatura com você).
 
+<img src="docs/img/tela-conjunto.jpg" alt="Etapa Conjunto em modo Demonstração" width="100%">
+
 **Editar** abre um painel com os cartões agrupados por banco. Use **Selecionar todos os cartões** para revisar a fatura inteira ou toque nos cartões que quer incluir. Cada conjunto começa com **R$ 1.600,00** em **Parcelados e recorrentes** e **R$ 1.600,00** em **Gastos do mês**. Você pode editar ou limpar cada limite.
+
+<img src="docs/img/tela-editar.jpg" alt="Painel lateral de edição com cartões e limites do conjunto" width="100%">
 
 </details>
 
@@ -138,7 +148,11 @@ O checkbox segue a folha do Finny, com **20 × 20 px** e raio de **4 px**.
 
 **Destino** começa em **Você**. Digite para buscar um responsável ou categoria. Clique em **+ Criar** para vincular um nome novo à linha e disponibilizá-lo nos outros seletores. O seletor **Responsável**, no cabeçalho do cartão, aplica a escolha a todos os lançamentos daquele cartão na fatura atual, inclusive parcelados e linhas fora do filtro. Se as linhas tiverem responsáveis diferentes, o seletor exibe **Destinos mistos**. Você pode corrigir exceções linha por linha. Pagamentos de fatura identificados ficam fora da revisão. Estornos e resgates de pontos entram como créditos.
 
+<img src="docs/img/tela-revisao.jpg" alt="Tabela de revisão com valor na segunda coluna e seletores de responsável e destino" width="100%">
+
 O ícone de pizza divide um valor. Escolha **Mesmo cartão · dividir responsável** para manter o final original e atribuir um destino diferente a cada parte. Também dá para alocar o restante a outro cartão. **Desfazer divisão** reúne as partes de novo.
+
+<img src="docs/img/tela-dividir.jpg" alt="Diálogo de divisão com o valor que fica e o que vai para outro cartão" width="100%">
 
 </details>
 
@@ -147,6 +161,8 @@ O ícone de pizza divide um valor. Escolha **Mesmo cartão · dividir responsáv
 <br>
 
 A aba **Geral** mostra parcelados e recorrentes, compras do mês, líquido pessoal, resumo por banco e destinos separados. A aba **Você** usa o mesmo layout para os lançamentos pessoais. As abas dos outros destinos mostram só a tabela daquele responsável. **Copiar resumo** exporta a aba aberta. No Markdown de **Geral**, o fechamento de caixa inclui o total oficial quando a Pluggy informa todos os totais em reais e todos os cartões carregados estão no conjunto.
+
+<img src="docs/img/tela-resumo.jpg" alt="Resumo do mês atual com o líquido pessoal e os dois limites" width="100%">
 
 </details>
 
@@ -186,7 +202,8 @@ finny/
 │   ├── painel.js        estado, regras da tela e renderização
 │   ├── markdown.js      gera o resumo copiado (função pura)
 │   └── previsao.js      filtra e associa lançamentos dos próximos vencimentos
-└── design/              folha de estilos e protótipo aprovado da previsão
+├── design/              folha de estilos e protótipo aprovado da previsão
+└── docs/img/            capa e capturas com dados de demonstração
 ```
 
 Os dados seguem sempre o mesmo caminho: `conferir.ts` busca na Pluggy, `painel.ts` traduz para um formato próprio e entrega à tela, e `painel.js` aplica seus ajustes sem nunca alterar os dados originais.
