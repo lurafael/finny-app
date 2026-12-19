@@ -1,11 +1,21 @@
 # Persistência local da revisão
 
-**Status**: decisões de produto confirmadas. Implementação pendente de autorização.
+**Status**: [spec](spec.md) aprovada em 2026-12-19. Desenho, tarefas e código aguardam autorização.
 
 ## Feature Boundary
 
-Preparar o Finny para guardar as decisões que hoje ficam na aba, preservando as três telas e os cálculos atuais. Esta feature vem antes de [organizar faturas por responsável](../faturas-por-responsavel/spec.md). O resultado esperado é uma base legível para a próxima mudança, com separação entre dados da fatura, decisões do usuário e interações da tela.
+Guardar no banco local os responsáveis, as decisões de cada mês e os vínculos de parcelas e recorrentes. As três telas atuais continuam, com o mínimo necessário para mostrar o que foi herdado e fazer perguntas. A nova organização visual vem em [faturas por responsável](../faturas-por-responsavel/spec.md).
 
 ## Decisions
 
-As quatro decisões sobre armazenamento, primeira execução e demonstração, e a regra para indisponibilidade da Pluggy estão na [spec](spec.md#answers). A próxima fase deve preparar o desenho e as tarefas conforme a TLC. Código e canvases ficam fora desta entrega.
+As respostas, com os critérios de cada uma, estão na [spec](spec.md#answers). Em resumo:
+
+- A decisão pertence à compra. O mês guarda só as exceções.
+- O que o mês anterior confirma é mantido. O que gera dúvida é perguntado na própria linha, e a resposta fica salva.
+- Quem classifica como recorrente é a pessoa.
+- A fatura completa continua vindo da Pluggy.
+- Conjuntos e limites ficam fora do banco nesta entrega.
+
+## Open Questions
+
+Nenhuma.
