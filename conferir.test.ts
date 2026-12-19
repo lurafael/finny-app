@@ -15,6 +15,18 @@ test('pagamento online do Inter fica fora do gasto e resgate de pontos permanece
   assert.equal(r.pagamentos, -20050);
 });
 
+test('débito automático de fatura fica fora dos créditos mesmo quando o banco abrevia a descrição', () => {
+  const comum = { currencyCode: 'BRL', operationType: 'PAGAMENTO', creditCardMetadata: { billId: 'fatura', cardNumber: '0000' } };
+  const transacoes = [
+    { ...comum, id: 'pagamento', amount: -120, descriptionRaw: 'DEB. AUTOM. DE FATURA EM C/C', category: 'Transfer - Internal' },
+    { ...comum, id: 'cashback', amount: -20, description: 'Cashback da compra', category: 'Cashback' },
+    { ...comum, id: 'credito', amount: -10, description: 'Loja Teste', category: 'Clothing' }
+  ];
+  const r = analisar([{ id: 'fatura', totalAmount: -30, totalAmountCurrencyCode: 'BRL' }], transacoes);
+  assert.equal(r.pagamentos, -12000);
+  assert.equal(r.total, -3000);
+});
+
 test('relatório separa responsáveis do líquido pessoal e copia só a visão escolhida', () => {
   const cartoes = [{ id: 'inter', nome: 'Inter', final: '0000' }];
   const linhas = [

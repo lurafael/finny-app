@@ -100,7 +100,7 @@ export function detalhar(t: Json) {
   const desc = normal(String(t.descriptionRaw ?? t.description ?? ''));
   const pagamento = valor < 0 && (t.category === 'Credit card payment' || t.operationType === 'PAGAMENTO_FATURA' ||
     /^PAGAMENTO ON[ -]?LINE$/.test(desc) ||
-    /^(PAGAMENTO (DE |DA )?FATURA|PAGAMENTO RECEBIDO|PAGAMENTO EM |PAGAMENTO COM SALDO|DEB(ITO)? AUTOM.{0,12}FATURA)/.test(desc));
+    /^(PAGAMENTO (DE |DA )?FATURA|PAGAMENTO RECEBIDO|PAGAMENTO EM |PAGAMENTO COM SALDO|DEB(ITO)?\.? AUTOM.{0,12}\bFATURA)/.test(desc));
   const raw = typeof m.cardNumber === 'string' ? m.cardNumber.replace(/\D/g,'') : '';
   return {
     valor, pagamento, desc, final: raw.length >= 4 ? raw.slice(-4) : 'Sem final',
