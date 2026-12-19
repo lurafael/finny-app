@@ -2,9 +2,9 @@
  "v": 3,
  "createdOnFiles": {
   "v": 1,
-  "at": "2026-12-18T15:00:00Z"
+  "at": "2026-12-19T14:44:30Z"
  },
- "title": "Finny — Design system e previsão",
+ "title": "Finny: faturas por responsável",
  "launch": {
   "view": "canvas"
  },
@@ -14,16 +14,115 @@
    "x": 0,
    "y": 0,
    "w": 1280,
-   "h": 2420,
+   "h": 4928,
    "title": "Design system",
    "expand": "fill",
    "is_interactive": true
   },
-  "Finny-3b-Proxima-Fatura.dc.html": {
-   "x": 1360,
+  "Finny-1-Cartoes.dc.html": {
+   "x": 1480,
    "y": 0,
    "w": 1280,
-   "h": 1260,
+   "h": 1089,
+   "title": "1 · Cartões por responsável",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-1b-Responsavel.dc.html": {
+   "x": 2840,
+   "y": 0,
+   "w": 1280,
+   "h": 1089,
+   "title": "1b · Editar responsável",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-1c-Carregando.dc.html": {
+   "x": 4200,
+   "y": 0,
+   "w": 1280,
+   "h": 900,
+   "title": "1c · Trocando o vencimento",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-1d-Dados-Parciais.dc.html": {
+   "x": 5560,
+   "y": 0,
+   "w": 1280,
+   "h": 1183,
+   "title": "1d · Fatura incompleta",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-2-Revisao.dc.html": {
+   "x": 1480,
+   "y": 1663,
+   "w": 1280,
+   "h": 2122,
+   "title": "2 · Revisão",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-2b-Dividir.dc.html": {
+   "x": 2840,
+   "y": 1663,
+   "w": 1280,
+   "h": 900,
+   "title": "2b · Editar divisão",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-3-Geral.dc.html": {
+   "x": 1480,
+   "y": 4365,
+   "w": 1280,
+   "h": 1646,
+   "title": "3 · Geral",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-3-Geral-Parcial.dc.html": {
+   "x": 2840,
+   "y": 4365,
+   "w": 1280,
+   "h": 1590,
+   "title": "3 · Geral, seleção parcial",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-3-Dois-Limites.dc.html": {
+   "x": 4200,
+   "y": 4365,
+   "w": 1280,
+   "h": 1603,
+   "title": "3 · Você, dois limites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-3-Um-Limite.dc.html": {
+   "x": 5560,
+   "y": 4365,
+   "w": 1280,
+   "h": 1274,
+   "title": "3 · Gabi, um limite",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-3-Sem-Limite.dc.html": {
+   "x": 6920,
+   "y": 4365,
+   "w": 1280,
+   "h": 950,
+   "title": "3 · Gabi, sem limite",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-3b-Proxima-Fatura.dc.html": {
+   "x": 8280,
+   "y": 4365,
+   "w": 1280,
+   "h": 1310,
    "title": "3b · Próxima fatura",
    "expand": "fill",
    "is_interactive": true
@@ -31,15 +130,47 @@
  },
  "order": [
   "Main.dc.html",
+  "Finny-1-Cartoes.dc.html",
+  "Finny-1b-Responsavel.dc.html",
+  "Finny-1c-Carregando.dc.html",
+  "Finny-1d-Dados-Parciais.dc.html",
+  "Finny-2-Revisao.dc.html",
+  "Finny-2b-Dividir.dc.html",
+  "Finny-3-Geral.dc.html",
+  "Finny-3-Geral-Parcial.dc.html",
+  "Finny-3-Dois-Limites.dc.html",
+  "Finny-3-Um-Limite.dc.html",
+  "Finny-3-Sem-Limite.dc.html",
   "Finny-3b-Proxima-Fatura.dc.html"
  ],
  "notes": {
   "tDS": {
    "x": 0,
    "y": -300,
-   "text": "Finny · design system",
+   "text": "Folha de estilo",
    "kind": "title1",
-   "maxW": 4000
+   "maxW": 1280
+  },
+  "t1": {
+   "x": 1480,
+   "y": -300,
+   "text": "Cartões",
+   "kind": "title1",
+   "maxW": 2640
+  },
+  "t2": {
+   "x": 1480,
+   "y": 1363,
+   "text": "Revisão",
+   "kind": "title1",
+   "maxW": 2640
+  },
+  "t3": {
+   "x": 1480,
+   "y": 4065,
+   "text": "Resumo",
+   "kind": "title1",
+   "maxW": 2640
   }
  },
  "designSystems": []

@@ -4,165 +4,50 @@
 <meta charset="utf-8">
 <title>Finny · Design system</title>
 <script src="./support.js"></script>
+<link rel="stylesheet" href="./finny.css">
 </head>
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&amp;family=Inter+Tight:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,800&amp;family=Inter+Tight:wght@500;600;700&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#F2F2F7}
-.f{font:400 15px/1.5 Inter,system-ui,sans-serif;color:#0E0E10;-webkit-font-smoothing:antialiased;letter-spacing:-.006em}
-.f *{box-sizing:border-box}
-.tn{font-variant-numeric:tabular-nums}
-.dsp{font-family:'Inter Tight',Inter,system-ui,sans-serif;letter-spacing:-.025em}
-.mut{color:#6E6E73}
-.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.btn{font:600 14px/1 Inter,system-ui,sans-serif;height:44px;padding:0 18px;border-radius:12px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;white-space:nowrap;position:relative;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease,transform .1s ease,color .15s ease}
-.btn:active:not(:disabled){transform:translateY(1px) scale(.99)}
-.btn:focus-visible{outline:none;box-shadow:0 0 0 3px #F2F2F7,0 0 0 5px #B39049}
-.btn:disabled{cursor:not-allowed;opacity:.42}
-.gold{background:#B39049;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(14,14,16,.14)}
-.gold:hover:not(:disabled){background:#A27F3C}
-.dark{background:#1C1C1F;color:#FFFFFF}.dark:hover:not(:disabled){background:#2E2E33}
-.line{background:#FFFFFF;color:#0E0E10;border-color:#DCDCE1}.line:hover:not(:disabled){background:#F8F8FA;border-color:#C4C4CA}
-.ghost{background:transparent;color:#2A2A2E}.ghost:hover:not(:disabled){background:rgba(14,14,16,.06)}
-.red{color:#B4342A}
-.sm{height:34px;padding:0 12px;font-size:13px;border-radius:10px}
-.ib{width:36px;height:36px;padding:0;border-radius:10px}
-.ib[data-tip]:hover::after,.ib[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#1C1C1F;color:#FFFFFF;font:500 12px/1 Inter,sans-serif;padding:7px 9px;border-radius:7px;white-space:nowrap;pointer-events:none;z-index:30;animation:f-tip .16s ease-out both}
-.spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:f-spin .7s linear infinite;flex:none}
-.fld{display:flex;flex-direction:column;gap:7px;min-width:0}
-.lab{font:500 13px/1.2 Inter,sans-serif;color:#2A2A2E}
-.inp{height:44px;border-radius:12px;border:1px solid #DCDCE1;background:#FFFFFF;padding:0 14px;font:500 15px/1 Inter,sans-serif;color:#0E0E10;width:100%;transition:border-color .15s ease,box-shadow .15s ease}
-.inp::placeholder{color:#A1A1A8}
-.inp:hover{border-color:#C4C4CA}
-.inp:focus{outline:none;border-color:#0E0E10;box-shadow:0 0 0 4px rgba(201,165,90,.3)}
-.inp[aria-invalid=true]{border-color:#C4352B;box-shadow:0 0 0 4px rgba(196,53,43,.12)}
-.money{position:relative}
-.money>span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#6E6E73;font:500 15px/1 Inter,sans-serif;pointer-events:none}
-.money>.inp{padding-left:42px}
-.msg{margin:0;font-size:13px;line-height:1.4;display:flex;gap:6px;align-items:flex-start;animation:f-in .2s ease-out both}
-.msg .ic{width:15px;height:15px;margin-top:1px}
-.err{color:#B4342A}.warn{color:#9A5408}.ok{color:#2F7D4F}
-.sel{position:relative;min-width:0}
-.selb{height:44px;width:100%;border-radius:12px;border:1px solid #DCDCE1;background:#FFFFFF;padding:0 12px 0 14px;font:500 15px/1 Inter,sans-serif;color:#0E0E10;display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left;transition:border-color .15s ease,box-shadow .15s ease}
-.selb:hover{border-color:#C4C4CA}
-.selb:focus-visible{outline:none;border-color:#0E0E10;box-shadow:0 0 0 4px rgba(201,165,90,.3)}
-.selb[aria-expanded=true]{border-color:#0E0E10;box-shadow:0 0 0 4px rgba(201,165,90,.3)}
-.selb[aria-invalid=true]{border-color:#C4352B;box-shadow:0 0 0 4px rgba(196,53,43,.12)}
-.selb .v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chev{width:16px;height:16px;flex:none;fill:none;stroke:#6E6E73;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
-.selb[aria-expanded=true] .chev{transform:rotate(180deg)}
-.menu{position:absolute;left:0;min-width:100%;top:calc(100% + 6px);background:#FFFFFF;border:1px solid #E3E3E8;border-radius:14px;box-shadow:0 14px 36px rgba(14,14,16,.14),0 2px 6px rgba(14,14,16,.06);padding:6px;z-index:40;display:flex;flex-direction:column;gap:2px;transform-origin:top center;animation:f-pop .2s cubic-bezier(.2,.8,.2,1) both}
-.opt{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 10px;border-radius:9px;border:0;background:transparent;font:500 14px/1.2 Inter,sans-serif;color:#0E0E10;cursor:pointer;text-align:left;white-space:nowrap;transition:background-color .12s ease}
-.opt:hover,.opt:focus-visible{background:#F2F2F7;outline:none}
-.opt[aria-selected=true]{background:#F6EFDF}
-.opt .ck{margin-left:auto;width:16px;height:16px;fill:none;stroke:#8A6A2A;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.cb{appearance:none;-webkit-appearance:none;width:20px;height:20px;border-radius:var(--radius-checkbox,4px);border:1.5px solid #C4C4CA;background:#FFFFFF;display:grid;place-content:center;cursor:pointer;margin:0;flex:none;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease}
-.cb:hover{border-color:#8E8E93}
-.cb:checked{background:#B39049;border-color:#B39049}
-.cb:checked::after{content:'';width:10px;height:5px;border-left:2px solid #FFFFFF;border-bottom:2px solid #FFFFFF;transform:translateY(-1px) rotate(-45deg);animation:f-check .22s cubic-bezier(.2,.8,.2,1) both}
-.cb:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(201,165,90,.35)}
-.tg{appearance:none;-webkit-appearance:none;width:44px;height:26px;margin:0;border-radius:999px;background:#D7D7DD;position:relative;cursor:pointer;flex:none;transition:background-color .2s ease}
-.tg::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:999px;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
-.tg:checked{background:#0E0E10}.tg:checked::after{transform:translateX(18px);background:#D9BB76}
-.card{background:#FFFFFF;border-radius:18px;border:1px solid #E7E7EC;box-shadow:0 1px 2px rgba(14,14,16,.04)}
-.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:999px;font:600 12px/1 Inter,sans-serif;background:#EDEDF2;color:#2A2A2E;white-space:nowrap}
-.chip .ic{width:13px;height:13px}
-.c-warn{background:#FCEFD9;color:#7E4505}.c-err{background:#FBE5E2;color:#962A20}.c-ok{background:#E3F1E8;color:#25633F}.c-gold{background:#F4ECD9;color:#6A4F1C}.c-dark{background:#1C1C1F;color:#FFFFFF}
-.alert{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;font-size:14px;line-height:1.45;animation:f-in .25s ease-out both}
-.alert>.ic{margin-top:1px}
-.a-info{background:#FFFFFF;border:1px solid #E3E3E8;color:#2A2A2E}.a-warn{background:#FFF7EA;border:1px solid #F0D9B0;color:#6B3B05}.a-err{background:#FDF0EE;border:1px solid #F0CBC5;color:#80231B}.a-ok{background:#EEF7F1;border:1px solid #CBE3D4;color:#1F5535}
-.steps{display:flex;align-items:center}
-.stp{display:flex;align-items:center;gap:10px;border:0;background:transparent;cursor:pointer;padding:8px 6px;border-radius:12px;font:600 14px/1 Inter,sans-serif;color:#6E6E73;transition:color .2s ease}
-.stp:hover{color:#0E0E10}
-.stp:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(201,165,90,.4)}
-.stp .n{width:30px;height:30px;border-radius:999px;display:grid;place-content:center;font-size:13px;border:1.5px solid #C4C4CA;background:#FFFFFF;color:#6E6E73;transition:background-color .3s ease,border-color .3s ease,color .3s ease}
-.stp .n .ic{width:15px;height:15px;stroke-width:2.4}
-.stp[aria-current=step]{color:#0E0E10}
-.stp[aria-current=step] .n{background:#0E0E10;border-color:#0E0E10;color:#D9BB76}
-.stp.done .n{background:#B39049;border-color:#B39049;color:#FFFFFF}
-.conn{flex:1;height:2px;background:#DCDCE1;margin:0 12px;border-radius:2px;overflow:hidden;min-width:32px}
-.conn>div{height:100%;background:#B39049;transition:width .5s cubic-bezier(.2,.8,.2,1)}
-.pc{position:relative;aspect-ratio:1.586;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;cursor:pointer;border:0;text-align:left;font:inherit;width:100%;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,opacity .22s ease,filter .22s ease}
-.pc:hover{transform:translateY(-3px)}
-.pc:active{transform:translateY(-1px) scale(.985)}
-.pc:focus-visible{outline:none}
-.pc::after{content:'';position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,0) 42%);pointer-events:none}
-.pc span{white-space:nowrap;position:relative;z-index:1}
-.pc .badge{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:999px;background:#B39049;color:#FFFFFF;display:grid;place-content:center;z-index:2;animation:f-check-in .26s cubic-bezier(.2,.8,.2,1) both}
-.pc .badge .ic{width:14px;height:14px;stroke-width:2.6}
-.chipcard{width:30px;height:22px;border-radius:5px;background:linear-gradient(135deg,#E8D7A8,#B8954A);position:relative;z-index:1}
-.mini{display:inline-block;width:26px;height:17px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.tb{width:100%;border-collapse:separate;border-spacing:0}
-.tb th{font:600 12px/1 Inter,sans-serif;color:#6E6E73;text-align:left;padding:0 14px;height:42px;border-bottom:1px solid #E7E7EC;background:#FAFAFC}
-.tb thead th:first-child{border-top-left-radius:18px}.tb thead th:last-child{border-top-right-radius:18px}
-.tb td{padding:10px 14px;border-bottom:1px solid #F0F0F3;vertical-align:middle;font-size:14px;background:#FFFFFF;transition:background-color .12s ease,opacity .2s ease}
-.tb tbody tr:hover td{background:#FAFAFC}
-.tb tbody tr:last-child td{border-bottom:0}
-.tb tbody tr:last-child td:first-child{border-bottom-left-radius:18px}.tb tbody tr:last-child td:last-child{border-bottom-right-radius:18px}
-.tile{width:36px;height:36px;border-radius:10px;background:#F2F2F7;color:#2A2A2E;display:grid;place-content:center;flex:none}
-.tile .ic{width:17px;height:17px}
-.sk{background:linear-gradient(90deg,#E9E9EE 0%,#F5F5F8 45%,#E9E9EE 90%);background-size:220% 100%;animation:f-sh 1.3s ease-in-out infinite;border-radius:8px}
-.toast{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);background:#1C1C1F;color:#FFFFFF;border-radius:14px;padding:12px 16px 12px 12px;display:flex;gap:10px;align-items:center;font:500 14px/1 Inter,sans-serif;box-shadow:0 16px 40px rgba(0,0,0,.28);z-index:60;animation:f-toast .34s cubic-bezier(.2,.8,.2,1) both}
-.toast .ok-dot{width:26px;height:26px;border-radius:999px;background:#B39049;color:#FFFFFF;display:grid;place-content:center}
-.toast .ok-dot .ic{width:14px;height:14px;stroke-width:2.6}
-.bar{height:8px;border-radius:999px;background:#E9E9EE;overflow:hidden}
-.bar>div{height:100%;border-radius:999px;transform-origin:left center;animation:f-grow .8s cubic-bezier(.2,.8,.2,1) both}
-.enter{animation:f-in .34s cubic-bezier(.2,.8,.2,1) both}
-.scrim{position:absolute;inset:0;background:rgba(14,14,16,.38);animation:f-fade .24s ease-out both;z-index:50}
-.drawer{position:absolute;top:0;right:0;bottom:0;width:520px;background:#FFFFFF;box-shadow:-24px 0 60px rgba(14,14,16,.18);display:flex;flex-direction:column;z-index:55;animation:f-drawer .36s cubic-bezier(.2,.8,.2,1) both}
-.dialog{background:#FFFFFF;border-radius:22px;box-shadow:0 30px 80px rgba(14,14,16,.3);animation:f-dialog .3s cubic-bezier(.2,.8,.2,1) both}
-.metric{text-align:left;font:inherit;color:inherit;background:#FFFFFF;border:1px solid #E7E7EC;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease,border-color .2s ease}
-button.metric{cursor:pointer}
-button.metric:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(14,14,16,.08)}
-button.metric:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(201,165,90,.35)}
-.metric[aria-pressed=true]{border-color:#0E0E10;box-shadow:0 0 0 1px #0E0E10}
-.dot{width:8px;height:8px;border-radius:999px;flex:none}
-@keyframes f-in{from{opacity:0;transform:translateY(10px)}}
-@keyframes f-pop{from{opacity:0;transform:translateY(-6px) scale(.97)}}
-@keyframes f-tip{from{opacity:0;transform:translate(-50%,4px)}}
-@keyframes f-spin{to{transform:rotate(360deg)}}
-@keyframes f-sh{from{background-position:120% 0}to{background-position:-120% 0}}
-@keyframes f-grow{from{transform:scaleX(0)}}
-@keyframes f-fade{from{opacity:0}}
-@keyframes f-drawer{from{opacity:0;transform:translateX(40px)}}
-@keyframes f-dialog{from{opacity:0;transform:translateY(14px) scale(.97)}}
-@keyframes f-toast{from{opacity:0;transform:translate(-50%,16px)}}
-@keyframes f-check{from{transform:translateY(-1px) rotate(-45deg) scale(.3)}}
-@keyframes f-check-in{from{transform:scale(.4);opacity:0}}
-@media (prefers-reduced-motion: reduce){.f *,.f *::before,.f *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-
 .sec{padding:28px;display:flex;flex-direction:column;gap:20px}
-.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .sh h2{margin:0;font:600 20px/1.2 'Inter Tight',Inter,sans-serif;letter-spacing:-.02em}
 .sh p{margin:0;font-size:13px;color:#6E6E73}
-.cap{font:500 12px/1.3 Inter,sans-serif;color:#6E6E73}
-.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cap{font:500 12px/1.4 Inter,sans-serif;color:#6E6E73}
+.sec .row{flex-wrap:wrap}.sec .dono-topo,.sec summary.row{flex-wrap:nowrap}
+.ex{display:flex;flex-direction:column;gap:10px;min-width:0}
 </style>
 </helmet>
 <div class="f" style="min-height: 100vh; background: #F2F2F7; padding: 56px 64px 72px; display: flex; flex-direction: column; gap: 24px">
 
 <header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 12px">
   <div style="display: flex; flex-direction: column; gap: 14px">
-    <span style="display: flex; align-items: center; gap: 12px"><span style="width: 44px; height: 44px; border-radius: 13px; background: #0E0E10; display: grid; place-content: center"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 22px; height: 22px; stroke: #D9BB76"><path d="M3 6h18v12H3z M3 10h18 M7 15h4"></path></svg></span><span class="dsp" style="font-size: 26px; font-weight: 700">Finny</span></span>
+    <span style="display: flex; align-items: center; gap: 12px"><span style="width: 44px; height: 44px; border-radius: 8px; background: #0E0E10; display: grid; place-content: center"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 22px; height: 22px; stroke: #D9BB76"><path d="M3 6h18v12H3z M3 10h18 M7 15h4"></path></svg></span><span class="dsp" style="font-size: 26px; font-weight: 700">Finny</span></span>
     <h1 class="dsp" style="margin: 0; font-size: 52px; line-height: 1.04; font-weight: 600">Design system</h1>
     <p style="margin: 0; max-width: 620px; font-size: 16px; color: #4A4A50">Preto e grafite para estrutura, névoa como fundo e ouro fosco só onde há ação. Tudo o que o Finny mostra sai desta folha.</p>
   </div>
-  <span class="chip c-gold">v1 · dezembro de 2026</span>
+  <span class="chip c-gold">v2 · dezembro de 2026</span>
 </header>
 
 <section class="card sec">
-  <div class="sh"><h2>Cores</h2><p>Ouro só em ação principal e estado ativo. Nunca em texto longo.</p></div>
+  <div class="sh"><h2>Cores</h2><p>Ouro só em ação principal e estado ativo. As cores de banco ficam só no cartão.</p></div>
   <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px">
     <sc-for list="{{cores}}" as="c" hint-placeholder-count="12">
       <div style="display: flex; flex-direction: column; gap: 8px">
-        <div style="height: 76px; border-radius: 14px; background: {{c.hex}}; border: 1px solid rgba(14,14,16,.08)"></div>
+        <div style="height: 76px; border-radius: 8px; background: {{c.hex}}; border: 1px solid rgba(14,14,16,.08)"></div>
         <span style="font-weight: 600; font-size: 14px">{{c.nome}}</span>
         <span class="cap tn">{{c.hex}} · {{c.uso}}</span>
       </div>
     </sc-for>
   </div>
+</section>
+<section class="card sec">
+  <div class="sh"><h2>Bancos e bandeiras</h2><p>A cor nunca aparece sem o nome do banco e o final.</p></div>
+  <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px"><div class="ex b-itau" style="gap: 8px"><div style="height: 76px; border-radius: 8px; background: var(--b); color: var(--bt); padding: 12px 14px; font-weight: 600">Itaú</div><span class="cap tn">#12307A</span></div><div class="ex b-nubank" style="gap: 8px"><div style="height: 76px; border-radius: 8px; background: var(--b); color: var(--bt); padding: 12px 14px; font-weight: 600">Nubank</div><span class="cap tn">#7A12C4</span></div><div class="ex b-santander" style="gap: 8px"><div style="height: 76px; border-radius: 8px; background: var(--b); color: var(--bt); padding: 12px 14px; font-weight: 600">Santander</div><span class="cap tn">#C30F23</span></div><div class="ex b-inter" style="gap: 8px"><div style="height: 76px; border-radius: 8px; background: var(--b); color: var(--bt); padding: 12px 14px; font-weight: 600">Inter</div><span class="cap tn">#FF7A00</span></div><div class="ex b-outro" style="gap: 8px"><div style="height: 76px; border-radius: 8px; background: var(--b); color: var(--bt); padding: 12px 14px; font-weight: 600">Outro banco</div><span class="cap tn">#3A3A40</span></div></div>
+  <div class="row" style="gap: 24px"><span class="row"><span class="marca" role="img" aria-label="Mastercard"><svg width="24" height="15" viewBox="0 0 24 15" aria-hidden="true"><circle cx="8.5" cy="7.5" r="6.5" fill="#EB001B"></circle><circle cx="15.5" cy="7.5" r="6.5" fill="#F79E1B" fill-opacity=".88"></circle></svg></span><span class="cap">Mastercard</span></span><span class="row"><span class="marca marca-visa">VISA</span><span class="cap">Visa</span></span><span class="row"><span class="marca marca-elo">elo</span><span class="cap">Elo</span></span><span class="cap">Sem confirmação da Pluggy, nenhuma bandeira aparece.</span></div>
 </section>
 
 <div style="display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start">
@@ -171,9 +56,9 @@ button.metric:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(201,165,90,.3
     <div style="display: flex; flex-direction: column">
       <div style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid #F0F0F3"><span class="cap">Display · 56/60 · 600</span><span class="dsp tn" style="font-size: 56px; line-height: 1.07; font-weight: 600">R$ 550,45</span></div>
       <div style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid #F0F0F3"><span class="cap">Título · 30/36 · 600</span><span class="dsp" style="font-size: 30px; line-height: 1.2; font-weight: 600">Revise os avisos</span></div>
-      <div style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid #F0F0F3"><span class="cap">Subtítulo · 20/26 · 600</span><span class="dsp" style="font-size: 20px; line-height: 1.3; font-weight: 600">Cartões do conjunto</span></div>
+      <div style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid #F0F0F3"><span class="cap">Subtítulo · 20/26 · 600</span><span class="dsp" style="font-size: 20px; line-height: 1.3; font-weight: 600">Cartões de Gabi</span></div>
       <div style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid #F0F0F3"><span class="cap">Corpo · 15/22 · 400</span><span style="font-size: 15px">Pizzaria Bella Massa ainda está pendente e pode mudar até o fechamento.</span></div>
-      <div style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid #F0F0F3"><span class="cap">Rótulo · 13/16 · 500</span><span style="font-size: 13px; font-weight: 500; color: #2A2A2E">Limite de gastos do mês</span></div>
+      <div style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid #F0F0F3"><span class="cap">Rótulo · 13/16 · 500</span><span style="font-size: 13px; font-weight: 500; color: #2A2A2E">Limite de compras do mês</span></div>
       <div style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 14px 0"><span class="cap">Legenda · 12/16 · 500</span><span style="font-size: 12px; font-weight: 500; color: #6E6E73">9 de 10 lançamentos · 15% do total</span></div>
     </div>
   </section>
@@ -187,19 +72,19 @@ button.metric:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(201,165,90,.3
       <button class="btn gold" type="button" aria-busy="true"><span class="spin"></span>Salvando…</button>
       <button class="btn gold" type="button" disabled="{{verdade}}">Continuar</button>
       <span class="cap">Escuro</span>
-      <button class="btn dark" type="button">Puxar faturas</button>
-      <button class="btn dark" type="button" aria-busy="true"><span class="spin"></span>Puxando…</button>
-      <button class="btn dark" type="button" disabled="{{verdade}}">Puxar faturas</button>
+      <button class="btn dark" type="button">Atualizar</button>
+      <button class="btn dark" type="button" aria-busy="true"><span class="spin"></span>Buscando…</button>
+      <button class="btn dark" type="button" disabled="{{verdade}}">Atualizar</button>
       <span class="cap">Contorno</span>
-      <button class="btn line" type="button">Outro conjunto</button>
+      <button class="btn line" type="button">Cancelar</button>
       <button class="btn line" type="button" aria-busy="true"><span class="spin"></span>Salvando…</button>
-      <button class="btn line" type="button" disabled="{{verdade}}">Outro conjunto</button>
+      <button class="btn line" type="button" disabled="{{verdade}}">Cancelar</button>
       <span class="cap">Fantasma</span>
       <button class="btn ghost" type="button">Voltar</button>
-      <button class="btn ghost red" type="button">Excluir conjunto</button>
+      <button class="btn ghost red" type="button">Desfazer</button>
       <span style="display: flex; gap: 8px"><button class="btn line ib" type="button" aria-label="Editar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M14 6l4 4"></path></svg></button><button class="btn ghost ib" type="button" aria-label="Dividir valor" data-tip="Dividir valor"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.9A10 10 0 1 1 8 2.8 M22 12A10 10 0 0 0 12 2v10z"></path></svg></button></span>
     </div>
-    <div style="display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; background: #F7F7FA">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 8px; background: #F7F7FA">
       <span style="flex: 1; font-size: 13px; color: #4A4A50">Teste o carregando: o botão trava, mostra o giro e volta com confirmação.</span>
       <button class="btn gold" type="button" onClick="{{testar}}" disabled="{{testando}}" style="min-width: 150px"><sc-if value="{{testando}}"><span class="spin"></span>Aplicando…</sc-if><sc-if value="{{parado}}">{{testeTxt}}</sc-if></button>
     </div>
@@ -209,36 +94,36 @@ button.metric:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(201,165,90,.3
 <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start">
   <section class="card sec">
     <div class="sh"><h2>Campos</h2></div>
-    <div class="fld"><label class="lab" for="ds-a">Nome do conjunto</label><input id="ds-a" class="inp" value="Meus cartões"></div>
-    <div class="fld"><label class="lab" for="ds-b">Em foco</label><input id="ds-b" class="inp" value="Cartões da casa" style="border-color: #0E0E10; box-shadow: 0 0 0 4px rgba(201,165,90,.3)"></div>
-    <div class="fld"><label class="lab" for="ds-c">Limite de gastos</label><div class="money"><span>R$</span><input id="ds-c" class="inp tn" value="2OO,00" aria-invalid="true"></div><p class="msg err"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 7.5v5.5 M12 16.5v.5"></path></svg>Valor inválido. Use o formato 1.600,00.</p></div>
-    <div class="fld"><label class="lab" for="ds-d">Nome repetido</label><input id="ds-d" class="inp" value="Meus cartões" style="border-color: #D9A65B"><p class="msg warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z M12 10v4 M12 17.5v.5"></path></svg>Já existe um conjunto com esse nome.</p></div>
+    <div class="fld"><label class="lab" for="ds-a">Nome do responsável</label><input id="ds-a" class="inp" value="Gabi"></div>
+    <div class="fld"><label class="lab" for="ds-b">Em foco</label><input id="ds-b" class="inp" value="Mãe" style="border-color: #0E0E10; box-shadow: 0 0 0 4px rgba(201,165,90,.3)"></div>
+    <div class="fld"><label class="lab" for="ds-c">Limite de compras do mês</label><div class="money"><span>R$</span><input id="ds-c" class="inp tn" value="2OO,00" aria-invalid="true"></div><p class="msg err"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 7.5v5.5 M12 16.5v.5"></path></svg>Valor inválido. Use o formato 1.600,00.</p></div>
+    <div class="fld"><label class="lab" for="ds-d">Nome repetido</label><input id="ds-d" class="inp" value="Gabi" style="border-color: #D9A65B"><p class="msg warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z M12 10v4 M12 17.5v.5"></path></svg>Já existe um responsável com esse nome.</p></div>
   </section>
 
   <section class="card sec" style="position: relative; z-index: 2">
     <div class="sh"><h2>Seletor</h2><p>Clique para abrir.</p></div>
     <div class="fld">
-      <span class="lab">Fonte dos dados</span>
+      <span class="lab">Responsável pela compra</span>
       <div class="sel">
-        <button class="selb" type="button" onClick="{{abrir}}" aria-expanded="{{aberto}}" aria-haspopup="listbox"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="color: #6E6E73"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7 M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"></path></svg><span class="v">{{fonteTxt}}</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+        <button class="selb" type="button" onClick="{{abrir}}" aria-expanded="{{aberto}}" aria-haspopup="listbox"><span class="v">{{fonteTxt}}</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
         <sc-if value="{{abertoB}}" hint-placeholder-val="{{true}}">
           <div class="menu" role="listbox">
-            <sc-for list="{{fontes}}" as="o" hint-placeholder-count="2"><button class="opt" type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.pick}}">{{o.label}}<sc-if value="{{o.selB}}"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if></button></sc-for>
+            <sc-for list="{{fontes}}" as="o" hint-placeholder-count="3"><button class="opt" type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.pick}}">{{o.label}}<sc-if value="{{o.selB}}"><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if></button></sc-for>
           </div>
         </sc-if>
       </div>
     </div>
-    <div style="height: 92px"></div>
+    <div style="height: 132px"></div>
     <div class="row"><label class="row" style="gap: 10px; font-size: 14px"><input class="cb" type="checkbox" checked="{{marcado}}" onChange="{{marcar}}">Caixa</label><label class="row" style="gap: 10px; font-size: 14px"><input class="tg" type="checkbox" checked="{{ligado}}" onChange="{{ligar}}">Chave</label></div>
   </section>
 
   <section class="card sec">
     <div class="sh"><h2>Etiquetas e avisos</h2></div>
-    <div class="row" style="gap: 8px"><span class="chip">Parcela 2/6</span><span class="chip c-warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 7v5l3 2"></path></svg>Pendente</span><span class="chip c-err">Acima do limite</span><span class="chip c-ok">Dentro do limite</span><span class="chip c-gold">Rateado</span><span class="chip c-dark">2 cartões</span></div>
+    <div class="row" style="gap: 8px"><span class="chip">Parcela 2/6</span><span class="chip c-warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 7v5l3 2"></path></svg>Pendente</span><span class="chip c-err">Acima do limite</span><span class="chip c-ok">Dentro do limite</span><span class="chip c-warn">Sem responsável</span><span class="chip c-dark">2 cartões</span></div>
     <div class="alert a-info"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M12 11v5 M12 7.5v.5"></path></svg><span>Algumas contas não retornaram fatura. Isso não quer dizer fatura zerada.</span></div>
-    <div class="alert a-warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z M12 10v4 M12 17.5v.5"></path></svg><span>Gastos do mês estão a 94% do limite.</span></div>
+    <div class="alert a-warn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z M12 10v4 M12 17.5v.5"></path></svg><span>Compras do mês estão a 94% do limite.</span></div>
     <div class="alert a-err"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M15 9l-6 6 M9 9l6 6"></path></svg><span>A Pluggy recusou as credenciais.</span></div>
-    <div class="alert a-ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M8 12l3 3 5-6"></path></svg><span>Resumo copiado. Nada fica salvo.</span></div>
+    <div class="alert a-ok"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M8 12l3 3 5-6"></path></svg><span>Resumo copiado.</span></div>
   </section>
 </div>
 
@@ -246,35 +131,93 @@ button.metric:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(201,165,90,.3
   <section class="card sec">
     <div class="sh"><h2>Etapas</h2><p>O traço em ouro avança junto com o passo.</p></div>
     <nav class="steps" aria-label="Exemplo de etapas">
-      <button class="stp done" type="button"><span class="n"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>Conjunto</button>
+      <button class="stp done" type="button"><span class="n"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>Cartões</button>
       <span class="conn"><div style="width: 100%"></div></span>
       <button class="stp" type="button" aria-current="step"><span class="n">2</span>Revisão</button>
       <span class="conn"><div style="width: 0%"></div></span>
       <button class="stp" type="button"><span class="n">3</span>Resumo</button>
     </nav>
-    <div class="sh" style="margin-top: 8px"><h2>Cartões</h2><p>Selecionado ganha aro e selo em ouro.</p></div>
-    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
-      <sc-for list="{{skins}}" as="k" hint-placeholder-count="3">
-        <button class="pc" type="button" aria-pressed="{{k.sel}}" style="background: {{k.bg}}; color: {{k.tx}}; opacity: {{k.op}}; box-shadow: {{k.sombra}}">
-          <span style="font-size: 12px; font-weight: 600">{{k.banco}}</span>
-          <span class="chipcard"></span>
-          <span class="dsp tn" style="font-size: 15px; letter-spacing: .12em">•••• {{k.final}}</span>
-          <sc-if value="{{k.sel}}"><span class="badge"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span></sc-if>
-        </button>
-      </sc-for>
-    </div>
-  </section>
-
-  <section class="card sec">
-    <div class="sh"><h2>Limite</h2><p>Valor usado, quanto falta ou passou, e a barra.</p></div>
-    <div style="display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 14px; border: 1px solid #E7E7EC">
-      <span style="display: flex; justify-content: space-between; align-items: center"><span style="font-weight: 600; font-size: 14px">Gastos do mês</span><span class="chip c-err">Estourou</span></span>
-      <span style="display: flex; justify-content: space-between; align-items: flex-end"><span style="display: flex; flex-direction: column; gap: 2px"><span class="dsp tn" style="font-size: 24px; font-weight: 600; line-height: 1.1">R$ 245,75</span><span class="cap tn">Limite R$ 200,00</span></span><span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><span class="dsp tn" style="font-size: 17px; font-weight: 600; color: #C4352B">R$ 45,75</span><span class="cap">acima</span></span></span>
-      <div class="bar" style="height: 8px"><div style="width: 100%; background: #C4352B"></div></div>
+    <div class="sh" style="margin-top: 8px"><h2>Cartões</h2><p>Arraste ou clique para mover.</p></div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px">
+      <div class="ex"><button class="faixa b-itau " type="button" aria-haspopup="menu" ><svg class="pega" viewBox="0 0 14 22" aria-hidden="true"><circle cx="4" cy="4" r="1.6"></circle><circle cx="10" cy="4" r="1.6"></circle><circle cx="4" cy="11" r="1.6"></circle><circle cx="10" cy="11" r="1.6"></circle><circle cx="4" cy="18" r="1.6"></circle><circle cx="10" cy="18" r="1.6"></circle></svg><span class="faixa-linha"><strong>Itaú</strong><span class="marca" role="img" aria-label="Mastercard"><svg width="24" height="15" viewBox="0 0 24 15" aria-hidden="true"><circle cx="8.5" cy="7.5" r="6.5" fill="#EB001B"></circle><circle cx="15.5" cy="7.5" r="6.5" fill="#F79E1B" fill-opacity=".88"></circle></svg></span></span><span class="faixa-linha"><span class="faixa-final tn">•• 2345<span>3 lançamentos</span></span><span class="faixa-valor dsp tn">R$ 254,40</span></span><span class="vis">Mover cartão</span></button><span class="cap">Parado, com bandeira confirmada</span></div>
+      <div class="ex"><button class="faixa b-itau " type="button" aria-haspopup="menu" ><svg class="pega" viewBox="0 0 14 22" aria-hidden="true"><circle cx="4" cy="4" r="1.6"></circle><circle cx="10" cy="4" r="1.6"></circle><circle cx="4" cy="11" r="1.6"></circle><circle cx="10" cy="11" r="1.6"></circle><circle cx="4" cy="18" r="1.6"></circle><circle cx="10" cy="18" r="1.6"></circle></svg><span class="faixa-linha"><strong>Itaú</strong></span><span class="faixa-linha"><span class="faixa-final tn">•• 1234<span>1 lançamento</span></span><span class="faixa-valor dsp tn">R$ 80,00</span></span><span class="vis">Mover cartão</span></button><span class="cap">Sem bandeira confirmada, o espaço fica vazio</span></div>
+      <div class="ex"><button class="faixa b-santander arrastando" type="button" aria-haspopup="menu" ><svg class="pega" viewBox="0 0 14 22" aria-hidden="true"><circle cx="4" cy="4" r="1.6"></circle><circle cx="10" cy="4" r="1.6"></circle><circle cx="4" cy="11" r="1.6"></circle><circle cx="10" cy="11" r="1.6"></circle><circle cx="4" cy="18" r="1.6"></circle><circle cx="10" cy="18" r="1.6"></circle></svg><span class="faixa-linha"><strong>Santander</strong><span class="marca marca-visa">VISA</span></span><span class="faixa-linha"><span class="faixa-final tn">•• 4021<span>3 lançamentos</span></span><span class="faixa-valor dsp tn">R$ 285,30</span></span><span class="vis">Mover cartão</span></button><span class="cap" style="margin-top: 6px">Arrastando</span></div>
+      <div class="ex"><div class="vaga">Soltar em Gabi</div><span class="cap">Destino ao arrastar</span></div>
+      <div class="ex" style="min-height: 290px; position: relative; z-index: 1"><div style="position: relative"><button class="faixa b-nubank " type="button" aria-haspopup="menu" aria-expanded="true"><svg class="pega" viewBox="0 0 14 22" aria-hidden="true"><circle cx="4" cy="4" r="1.6"></circle><circle cx="10" cy="4" r="1.6"></circle><circle cx="4" cy="11" r="1.6"></circle><circle cx="10" cy="11" r="1.6"></circle><circle cx="4" cy="18" r="1.6"></circle><circle cx="10" cy="18" r="1.6"></circle></svg><span class="faixa-linha"><strong>Nubank</strong><span class="marca" role="img" aria-label="Mastercard"><svg width="24" height="15" viewBox="0 0 24 15" aria-hidden="true"><circle cx="8.5" cy="7.5" r="6.5" fill="#EB001B"></circle><circle cx="15.5" cy="7.5" r="6.5" fill="#F79E1B" fill-opacity=".88"></circle></svg></span></span><span class="faixa-linha"><span class="faixa-final tn">•• 6120<span>1 lançamento</span></span><span class="faixa-valor dsp tn">R$ 72,00</span></span><span class="vis">Mover cartão</span></button><div class="menu" role="menu" aria-label="Mover para"><span class="cap" style="padding: 8px 10px 4px">Mover para</span><button class="opt" type="button" role="menuitem">Você</button><button class="opt" type="button" role="menuitem">Gabi</button><button class="opt" type="button" role="menuitem">Mãe</button></div></div></div>
+      <div class="ex"><div class="toast" style="position: static; transform: none; animation: none; width: fit-content; line-height: 1.35"><span class="ok-dot"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span>Nubank •• 6120 agora é da Mãe</span><button class="btn hghost sm" type="button">Desfazer</button></div><span class="cap">A troca vale do vencimento aberto em diante</span></div>
     </div>
     <div class="sh"><h2>Carregando</h2></div>
     <div style="display: flex; gap: 14px; align-items: center"><span class="tile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 13H5z M9 7a3 3 0 0 1 6 0"></path></svg></span><span style="flex: 1; display: flex; flex-direction: column; gap: 8px"><span class="sk" style="height: 12px; width: 60%"></span><span class="sk" style="height: 10px; width: 35%"></span></span><span class="sk" style="height: 14px; width: 72px"></span></div>
-    <div style="position: relative; height: 56px"><div class="toast" style="bottom: 0"><span class="ok-dot"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>Valor dividido</div></div>
+    <div style="position: relative; height: 56px"><div class="toast" style="position: absolute; bottom: 0"><span class="ok-dot"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>Valor dividido</div></div>
+  </section>
+
+  <section class="card sec">
+    <div class="sh"><h2>Limite</h2><p>Barra e alerta só na categoria com limite.</p></div>
+    <section class="card lim-card"><div class="lim-topo">Compras do mês<span class="chip c-err">Estourou</span></div><div class="lim-linha"><div><span class="dsp tn lim-valor">R$ 245,75</span><br><span class="mut tn">Limite R$ 200,00</span></div><div style="text-align: right"><span class="dsp tn" style="font-size: 20px; font-weight: 600; color: #C4352B">R$ 45,75</span><br><span class="mut">acima</span></div></div><div class="bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-label="Compras do mês: 123% do limite"><div style="width: 100%; background: #C4352B"></div></div></section>
+    <section class="card lim-card"><div class="lim-topo">Compras do mês<span class="chip c-warn">Quase no limite</span></div><div class="lim-linha"><div><span class="dsp tn lim-valor">R$ 188,00</span><br><span class="mut tn">Limite R$ 200,00</span></div><div style="text-align: right"><span class="dsp tn" style="font-size: 20px; font-weight: 600; color: #9A5408">R$ 12,00</span><br><span class="mut">disponível</span></div></div><div class="bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="94" aria-label="Compras do mês: 94% do limite"><div style="width: 94%; background: #D08A1E"></div></div></section>
+    <section class="card lim-card"><div class="lim-topo">Parcelados e recorrentes<span class="chip c-ok">No limite</span></div><div class="lim-linha"><div><span class="dsp tn lim-valor">R$ 120,00</span><br><span class="mut tn">Limite R$ 200,00</span></div><div style="text-align: right"><span class="dsp tn" style="font-size: 20px; font-weight: 600; color: #2F7D4F">R$ 80,00</span><br><span class="mut">disponível</span></div></div><div class="bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" aria-label="Parcelados e recorrentes: 60% do limite"><div style="width: 60%; background: #2F7D4F"></div></div></section>
+    <section class="card lim-card"><div class="lim-topo">Compras do mês</div><div class="lim-linha"><div><span class="dsp tn lim-valor">R$ 30,00</span><br><span class="mut">Sem limite definido</span></div></div></section>
+  </section>
+</div>
+
+<section class="card sec">
+  <div class="sh"><h2>Responsável</h2><p>Reúne cartões, limites e a escolha de aparecer nas próximas telas.</p></div>
+  <div class="donos"><div class="ex"><section class="card dono" aria-label="Cartões de Gabi">
+  <div class="dono-topo"><h2 class="dsp grow">Gabi</h2><label class="dono-mostrar"><input class="tg" type="checkbox" checked aria-label="Mostrar Gabi na revisão e no resumo">Mostrar</label><button class="btn line ib" type="button" aria-label="Editar Gabi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M14 6l4 4"></path></svg></button></div>
+  <div class="dono-total"><span class="dsp tn">R$ 110,00</span><span class="mut">cobrados em 2 cartões</span></div>
+  <div class="dono-cartoes"><button class="faixa b-itau " type="button" aria-haspopup="menu" ><svg class="pega" viewBox="0 0 14 22" aria-hidden="true"><circle cx="4" cy="4" r="1.6"></circle><circle cx="10" cy="4" r="1.6"></circle><circle cx="4" cy="11" r="1.6"></circle><circle cx="10" cy="11" r="1.6"></circle><circle cx="4" cy="18" r="1.6"></circle><circle cx="10" cy="18" r="1.6"></circle></svg><span class="faixa-linha"><strong>Itaú</strong></span><span class="faixa-linha"><span class="faixa-final tn">•• 1234<span>1 lançamento</span></span><span class="faixa-valor dsp tn">R$ 80,00</span></span><span class="vis">Mover cartão</span></button>
+<button class="faixa b-inter " type="button" aria-haspopup="menu" ><svg class="pega" viewBox="0 0 14 22" aria-hidden="true"><circle cx="4" cy="4" r="1.6"></circle><circle cx="10" cy="4" r="1.6"></circle><circle cx="4" cy="11" r="1.6"></circle><circle cx="10" cy="11" r="1.6"></circle><circle cx="4" cy="18" r="1.6"></circle><circle cx="10" cy="18" r="1.6"></circle></svg><span class="faixa-linha"><strong>Inter</strong><span class="marca" role="img" aria-label="Mastercard"><svg width="24" height="15" viewBox="0 0 24 15" aria-hidden="true"><circle cx="8.5" cy="7.5" r="6.5" fill="#EB001B"></circle><circle cx="15.5" cy="7.5" r="6.5" fill="#F79E1B" fill-opacity=".88"></circle></svg></span></span><span class="faixa-linha"><span class="faixa-final tn">•• 3456<span>1 lançamento</span></span><span class="faixa-valor dsp tn">R$ 30,00</span></span><span class="vis">Mover cartão</span></button></div>
+  <dl class="dono-limites"><dt>Parcelados e recorrentes</dt><dd class="tn">Sem limite</dd><dt>Compras do mês</dt><dd class="tn">Sem limite</dd></dl>
+</section><span class="cap">Sem limites: a aba usa o resumo compacto</span></div><div class="ex"><section class="card dono" aria-label="Cartões de Gabi">
+  <div class="dono-topo"><h2 class="dsp grow">Gabi</h2><label class="dono-mostrar"><input class="tg" type="checkbox" checked aria-label="Mostrar Gabi na revisão e no resumo">Mostrar</label><button class="btn line ib" type="button" aria-label="Editar Gabi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M14 6l4 4"></path></svg></button></div>
+  <div class="dono-total"><span class="dsp tn">R$ 110,00</span><span class="mut">cobrados em 2 cartões</span></div>
+  <div class="dono-cartoes"><button class="faixa b-itau " type="button" aria-haspopup="menu" ><svg class="pega" viewBox="0 0 14 22" aria-hidden="true"><circle cx="4" cy="4" r="1.6"></circle><circle cx="10" cy="4" r="1.6"></circle><circle cx="4" cy="11" r="1.6"></circle><circle cx="10" cy="11" r="1.6"></circle><circle cx="4" cy="18" r="1.6"></circle><circle cx="10" cy="18" r="1.6"></circle></svg><span class="faixa-linha"><strong>Itaú</strong></span><span class="faixa-linha"><span class="faixa-final tn">•• 1234<span>1 lançamento</span></span><span class="faixa-valor dsp tn">R$ 80,00</span></span><span class="vis">Mover cartão</span></button>
+<button class="faixa b-inter " type="button" aria-haspopup="menu" ><svg class="pega" viewBox="0 0 14 22" aria-hidden="true"><circle cx="4" cy="4" r="1.6"></circle><circle cx="10" cy="4" r="1.6"></circle><circle cx="4" cy="11" r="1.6"></circle><circle cx="10" cy="11" r="1.6"></circle><circle cx="4" cy="18" r="1.6"></circle><circle cx="10" cy="18" r="1.6"></circle></svg><span class="faixa-linha"><strong>Inter</strong><span class="marca" role="img" aria-label="Mastercard"><svg width="24" height="15" viewBox="0 0 24 15" aria-hidden="true"><circle cx="8.5" cy="7.5" r="6.5" fill="#EB001B"></circle><circle cx="15.5" cy="7.5" r="6.5" fill="#F79E1B" fill-opacity=".88"></circle></svg></span></span><span class="faixa-linha"><span class="faixa-final tn">•• 3456<span>1 lançamento</span></span><span class="faixa-valor dsp tn">R$ 30,00</span></span><span class="vis">Mover cartão</span></button></div>
+  <dl class="dono-limites"><dt>Parcelados e recorrentes</dt><dd class="tn">R$ 200,00</dd><dt>Compras do mês</dt><dd class="tn">Sem limite</dd></dl>
+</section><span class="cap">Um limite: a aba usa o resumo detalhado</span></div><div class="ex"><section class="card dono oculto" aria-label="Cartões de Mãe">
+  <div class="dono-topo"><h2 class="dsp grow">Mãe</h2><label class="dono-mostrar"><input class="tg" type="checkbox" aria-label="Mostrar Mãe na revisão e no resumo">Mostrar</label><button class="btn line ib" type="button" aria-label="Editar Mãe"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M14 6l4 4"></path></svg></button></div>
+  <div class="dono-total"><span class="dsp tn">R$ 305,30</span><span class="mut">cobrados em 1 cartão</span></div>
+  <div class="dono-cartoes"><button class="faixa b-santander " type="button" aria-haspopup="menu" ><svg class="pega" viewBox="0 0 14 22" aria-hidden="true"><circle cx="4" cy="4" r="1.6"></circle><circle cx="10" cy="4" r="1.6"></circle><circle cx="4" cy="11" r="1.6"></circle><circle cx="10" cy="11" r="1.6"></circle><circle cx="4" cy="18" r="1.6"></circle><circle cx="10" cy="18" r="1.6"></circle></svg><span class="faixa-linha"><strong>Santander</strong><span class="marca marca-visa">VISA</span></span><span class="faixa-linha"><span class="faixa-final tn">•• 7788<span>2 lançamentos</span></span><span class="faixa-valor dsp tn">R$ 305,30</span></span><span class="vis">Mover cartão</span></button></div>
+  <dl class="dono-limites"><dt>Parcelados e recorrentes</dt><dd class="tn">Sem limite</dd><dt>Compras do mês</dt><dd class="tn">Sem limite</dd></dl>
+</section><span class="cap">Desligado: fora da revisão e do resumo</span></div></div>
+</section>
+
+<section class="card sec">
+  <div class="sh"><h2>Compra dividida</h2><p>Dividir já separa meio a meio. A janela só abre para mudar os valores.</p></div>
+  <div style="display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 24px; align-items: start">
+    <div class="ex"><div style="border: 1px solid #E7E7EC; border-radius: 8px"><table class="tb" aria-label="Exemplo na revisão"><thead><tr><th scope="col" style="width: 35%">Lançamento</th><th scope="col" style="width: 18%; text-align: right">Valor</th><th scope="col" style="width: 22%">Tipo</th><th scope="col" style="width: 25%">Responsável</th></tr></thead><tbody><tr><td><div class="row lancamento-celula"><input class="cb" type="checkbox" checked aria-label="Incluir Plano de celular"><div><div class="lancamento-nome">Plano de celular</div><div class="mut" style="font-size: 12px">10/12</div></div></div></td><td class="num tn">R$ 100,00</td><td><div class="sel tipo-sel"><button class="selb" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Tipo de Plano de celular: Recorrente"><span class="v">Recorrente</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div></td><td><details class="quem" name="quem"><summary class="selb"><span class="vis">Responsável por Plano de celular: </span><span class="v"><span class="so s-x">Escolher</span><span class="so s-v">Você</span><span class="so s-g">Gabi</span><span class="so s-m">Mãe</span><span class="so s-vg">Você e Gabi</span><span class="so s-vm">Você e Mãe</span><span class="so s-gm">Gabi e Mãe</span><span class="so s-ed">Você e Gabi</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></summary><div class="quem-menu"><input class="vis k k-v" type="radio" name="q15" id="q15-v" aria-label="Você"><input class="vis k k-g nd" type="radio" name="q15" id="q15-g" aria-label="Gabi"><input class="vis k k-m nd" type="radio" name="q15" id="q15-m" aria-label="Mãe"><input class="vis k k-vg" type="radio" name="q15" id="q15-vg" aria-label="Você e Gabi"><input class="vis k k-vm" type="radio" name="q15" id="q15-vm" aria-label="Você e Mãe"><input class="vis k k-gm" type="radio" name="q15" id="q15-gm" aria-label="Gabi e Mãe"><input class="vis k k-ed" type="radio" name="q15" id="q15-ed" checked aria-label="Você e Gabi">
+<label class="opt so s-x s-v s-g s-m" for="q15-v" onClick="{{fechar}}">Você<svg class="ck so s-v" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></label><label class="opt so s-x s-v s-g s-m" for="q15-g" onClick="{{fechar}}">Gabi<svg class="ck so s-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></label><label class="opt so s-x s-v s-g s-m" for="q15-m" onClick="{{fechar}}">Mãe<svg class="ck so s-m" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></label><div class="quem-linha so s-v s-g s-m"></div><label class="opt so s-v" for="q15-vg" onClick="{{fechar}}">Dividir com Gabi</label><label class="opt so s-v" for="q15-vm" onClick="{{fechar}}">Dividir com Mãe</label><label class="opt so s-g" for="q15-vg" onClick="{{fechar}}">Dividir com você</label><label class="opt so s-g" for="q15-gm" onClick="{{fechar}}">Dividir com Mãe</label><label class="opt so s-m" for="q15-vm" onClick="{{fechar}}">Dividir com você</label><label class="opt so s-m" for="q15-gm" onClick="{{fechar}}">Dividir com Gabi</label>
+<div class="quem-partes so s-vg"><div><span>Você</span><strong class="tn">R$ 50,00</strong></div><div><span>Gabi</span><strong class="tn">R$ 50,00</strong></div></div><div class="quem-partes so s-vm"><div><span>Você</span><strong class="tn">R$ 50,00</strong></div><div><span>Mãe</span><strong class="tn">R$ 50,00</strong></div></div><div class="quem-partes so s-gm"><div><span>Gabi</span><strong class="tn">R$ 50,00</strong></div><div><span>Mãe</span><strong class="tn">R$ 50,00</strong></div></div><div class="quem-partes so s-ed"><div><span>Você</span><strong class="tn">R$ 60,00</strong></div><div><span>Gabi</span><strong class="tn">R$ 40,00</strong></div></div><div class="quem-linha so s-vg s-vm s-gm s-ed"></div><a class="opt so s-vg s-vm s-gm s-ed" href="Finny-2b-Dividir.dc.html">Editar divisão</a><label class="opt desfazer so s-vg s-vm s-gm s-ed" for="q15-v" onClick="{{fechar}}">Desfazer divisão</label></div></details></td></tr><tr><td><div class="row lancamento-celula"><input class="cb" type="checkbox" checked aria-label="Incluir Farmácia Popular"><div><div class="lancamento-nome">Farmácia Popular</div><div class="mut" style="font-size: 12px">14/12</div></div></div></td><td class="num tn">R$ 48,70</td><td><div class="sel tipo-sel"><button class="selb" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Tipo de Farmácia Popular: Compra do mês"><span class="v">Compra do mês</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div></td><td><details class="quem" name="quem"><summary class="selb"><span class="vis">Responsável por Farmácia Popular: </span><span class="v"><span class="so s-x">Escolher</span><span class="so s-v">Você</span><span class="so s-g">Gabi</span><span class="so s-m">Mãe</span><span class="so s-vg">Você e Gabi</span><span class="so s-vm">Você e Mãe</span><span class="so s-gm">Gabi e Mãe</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></summary><div class="quem-menu"><input class="vis k k-v" type="radio" name="q16" id="q16-v" aria-label="Você"><input class="vis k k-g nd" type="radio" name="q16" id="q16-g" aria-label="Gabi"><input class="vis k k-m nd" type="radio" name="q16" id="q16-m" checked aria-label="Mãe"><input class="vis k k-vg" type="radio" name="q16" id="q16-vg" aria-label="Você e Gabi"><input class="vis k k-vm" type="radio" name="q16" id="q16-vm" aria-label="Você e Mãe"><input class="vis k k-gm" type="radio" name="q16" id="q16-gm" aria-label="Gabi e Mãe">
+<label class="opt so s-x s-v s-g s-m" for="q16-v" onClick="{{fechar}}">Você<svg class="ck so s-v" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></label><label class="opt so s-x s-v s-g s-m" for="q16-g" onClick="{{fechar}}">Gabi<svg class="ck so s-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></label><label class="opt so s-x s-v s-g s-m" for="q16-m" onClick="{{fechar}}">Mãe<svg class="ck so s-m" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></label><div class="quem-linha so s-v s-g s-m"></div><label class="opt so s-v" for="q16-vg" onClick="{{fechar}}">Dividir com Gabi</label><label class="opt so s-v" for="q16-vm" onClick="{{fechar}}">Dividir com Mãe</label><label class="opt so s-g" for="q16-vg" onClick="{{fechar}}">Dividir com você</label><label class="opt so s-g" for="q16-gm" onClick="{{fechar}}">Dividir com Mãe</label><label class="opt so s-m" for="q16-vm" onClick="{{fechar}}">Dividir com você</label><label class="opt so s-m" for="q16-gm" onClick="{{fechar}}">Dividir com Gabi</label>
+<div class="quem-partes so s-vg"><div><span>Você</span><strong class="tn">R$ 24,35</strong></div><div><span>Gabi</span><strong class="tn">R$ 24,35</strong></div></div><div class="quem-partes so s-vm"><div><span>Você</span><strong class="tn">R$ 24,35</strong></div><div><span>Mãe</span><strong class="tn">R$ 24,35</strong></div></div><div class="quem-partes so s-gm"><div><span>Gabi</span><strong class="tn">R$ 24,35</strong></div><div><span>Mãe</span><strong class="tn">R$ 24,35</strong></div></div><div class="quem-linha so s-vg s-vm s-gm"></div><a class="opt so s-vg s-vm s-gm" href="Finny-2b-Dividir.dc.html">Editar divisão</a><label class="opt desfazer so s-vg s-vm s-gm" for="q16-v" onClick="{{fechar}}">Desfazer divisão</label></div></details></td></tr></tbody></table></div><span class="cap">Na revisão, cada compra ocupa uma linha, mesmo dividida.</span></div>
+    <div class="ex"><div style="border: 1px solid #E7E7EC; border-radius: 8px; overflow: clip"><div class="resumo-rolagem"><table class="resumo-tabela" aria-label="Exemplo no resumo"><thead><tr><th scope="col" style="width: 74%"><span>Lançamento</span></th><th scope="col" class="valor" style="width: 26%"><span>Valor</span></th></tr></thead><tbody><tr><th scope="row">Plano de celular<span class="origem tn">Recorrente · parte de R$ 100,00, dividido com você</span></th><td class="valor"><strong style="font-weight: 600">R$ 40,00</strong></td></tr></tbody></table></div></div><span class="cap">No resumo de Gabi. Só os R$ 40,00 entram na conta.</span></div>
+  </div>
+  <div class="quem-exemplos">
+    <div class="ex"><details class="quem" open><summary class="selb"><span class="vis">Responsável por Academia: </span><span class="v"><span class="so s-x">Escolher</span><span class="so s-v">Você</span><span class="so s-g">Gabi</span><span class="so s-m">Mãe</span><span class="so s-vg">Você e Gabi</span><span class="so s-vm">Você e Mãe</span><span class="so s-gm">Gabi e Mãe</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></summary><div class="quem-menu"><input class="vis k k-v" type="radio" name="q17" id="q17-v" checked aria-label="Você"><input class="vis k k-g nd" type="radio" name="q17" id="q17-g" aria-label="Gabi"><input class="vis k k-m nd" type="radio" name="q17" id="q17-m" aria-label="Mãe"><input class="vis k k-vg" type="radio" name="q17" id="q17-vg" aria-label="Você e Gabi"><input class="vis k k-vm" type="radio" name="q17" id="q17-vm" aria-label="Você e Mãe"><input class="vis k k-gm" type="radio" name="q17" id="q17-gm" aria-label="Gabi e Mãe">
+<label class="opt so s-x s-v s-g s-m" for="q17-v" onClick="{{fechar}}">Você<svg class="ck so s-v" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></label><label class="opt so s-x s-v s-g s-m" for="q17-g" onClick="{{fechar}}">Gabi<svg class="ck so s-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></label><label class="opt so s-x s-v s-g s-m" for="q17-m" onClick="{{fechar}}">Mãe<svg class="ck so s-m" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></label><div class="quem-linha so s-v s-g s-m"></div><label class="opt so s-v" for="q17-vg" onClick="{{fechar}}">Dividir com Gabi</label><label class="opt so s-v" for="q17-vm" onClick="{{fechar}}">Dividir com Mãe</label><label class="opt so s-g" for="q17-vg" onClick="{{fechar}}">Dividir com você</label><label class="opt so s-g" for="q17-gm" onClick="{{fechar}}">Dividir com Mãe</label><label class="opt so s-m" for="q17-vm" onClick="{{fechar}}">Dividir com você</label><label class="opt so s-m" for="q17-gm" onClick="{{fechar}}">Dividir com Gabi</label>
+<div class="quem-partes so s-vg"><div><span>Você</span><strong class="tn">R$ 44,95</strong></div><div><span>Gabi</span><strong class="tn">R$ 44,95</strong></div></div><div class="quem-partes so s-vm"><div><span>Você</span><strong class="tn">R$ 44,95</strong></div><div><span>Mãe</span><strong class="tn">R$ 44,95</strong></div></div><div class="quem-partes so s-gm"><div><span>Gabi</span><strong class="tn">R$ 44,95</strong></div><div><span>Mãe</span><strong class="tn">R$ 44,95</strong></div></div><div class="quem-linha so s-vg s-vm s-gm"></div><a class="opt so s-vg s-vm s-gm" href="Finny-2b-Dividir.dc.html">Editar divisão</a><label class="opt desfazer so s-vg s-vm s-gm" for="q17-v" onClick="{{fechar}}">Desfazer divisão</label></div></details><span class="cap">Uma pessoa. Lista todos os responsáveis cadastrados</span></div>
+    <div class="ex"><details class="quem" open><summary class="selb"><span class="vis">Responsável por Plano de celular: </span><span class="v"><span class="so s-x">Escolher</span><span class="so s-v">Você</span><span class="so s-g">Gabi</span><span class="so s-m">Mãe</span><span class="so s-vg">Você e Gabi</span><span class="so s-vm">Você e Mãe</span><span class="so s-gm">Gabi e Mãe</span><span class="so s-ed">Você e Gabi</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></summary><div class="quem-menu"><input class="vis k k-v" type="radio" name="q18" id="q18-v" aria-label="Você"><input class="vis k k-g nd" type="radio" name="q18" id="q18-g" aria-label="Gabi"><input class="vis k k-m nd" type="radio" name="q18" id="q18-m" aria-label="Mãe"><input class="vis k k-vg" type="radio" name="q18" id="q18-vg" aria-label="Você e Gabi"><input class="vis k k-vm" type="radio" name="q18" id="q18-vm" aria-label="Você e Mãe"><input class="vis k k-gm" type="radio" name="q18" id="q18-gm" aria-label="Gabi e Mãe"><input class="vis k k-ed" type="radio" name="q18" id="q18-ed" checked aria-label="Você e Gabi">
+<label class="opt so s-x s-v s-g s-m" for="q18-v" onClick="{{fechar}}">Você<svg class="ck so s-v" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></label><label class="opt so s-x s-v s-g s-m" for="q18-g" onClick="{{fechar}}">Gabi<svg class="ck so s-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></label><label class="opt so s-x s-v s-g s-m" for="q18-m" onClick="{{fechar}}">Mãe<svg class="ck so s-m" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></label><div class="quem-linha so s-v s-g s-m"></div><label class="opt so s-v" for="q18-vg" onClick="{{fechar}}">Dividir com Gabi</label><label class="opt so s-v" for="q18-vm" onClick="{{fechar}}">Dividir com Mãe</label><label class="opt so s-g" for="q18-vg" onClick="{{fechar}}">Dividir com você</label><label class="opt so s-g" for="q18-gm" onClick="{{fechar}}">Dividir com Mãe</label><label class="opt so s-m" for="q18-vm" onClick="{{fechar}}">Dividir com você</label><label class="opt so s-m" for="q18-gm" onClick="{{fechar}}">Dividir com Gabi</label>
+<div class="quem-partes so s-vg"><div><span>Você</span><strong class="tn">R$ 50,00</strong></div><div><span>Gabi</span><strong class="tn">R$ 50,00</strong></div></div><div class="quem-partes so s-vm"><div><span>Você</span><strong class="tn">R$ 50,00</strong></div><div><span>Mãe</span><strong class="tn">R$ 50,00</strong></div></div><div class="quem-partes so s-gm"><div><span>Gabi</span><strong class="tn">R$ 50,00</strong></div><div><span>Mãe</span><strong class="tn">R$ 50,00</strong></div></div><div class="quem-partes so s-ed"><div><span>Você</span><strong class="tn">R$ 60,00</strong></div><div><span>Gabi</span><strong class="tn">R$ 40,00</strong></div></div><div class="quem-linha so s-vg s-vm s-gm s-ed"></div><a class="opt so s-vg s-vm s-gm s-ed" href="Finny-2b-Dividir.dc.html">Editar divisão</a><label class="opt desfazer so s-vg s-vm s-gm s-ed" for="q18-v" onClick="{{fechar}}">Desfazer divisão</label></div></details><span class="cap">Dividida. Mostra quanto cabe a cada pessoa</span></div>
+    <div class="ex"><details class="quem" open><summary class="selb"><span class="vis">Responsável por Papelaria Aurora: </span><span class="v"><span class="so s-x">Escolher</span><span class="so s-v">Você</span><span class="so s-g">Gabi</span><span class="so s-m">Mãe</span><span class="so s-vg">Você e Gabi</span><span class="so s-vm">Você e Mãe</span><span class="so s-gm">Gabi e Mãe</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></summary><div class="quem-menu"><input class="vis k k-v nd" type="radio" name="q19" id="q19-v" aria-label="Você"><input class="vis k k-g nd" type="radio" name="q19" id="q19-g" aria-label="Gabi"><input class="vis k k-m nd" type="radio" name="q19" id="q19-m" aria-label="Mãe"><input class="vis k k-vg" type="radio" name="q19" id="q19-vg" aria-label="Você e Gabi"><input class="vis k k-vm" type="radio" name="q19" id="q19-vm" aria-label="Você e Mãe"><input class="vis k k-gm" type="radio" name="q19" id="q19-gm" aria-label="Gabi e Mãe">
+<label class="opt so s-x s-v s-g s-m" for="q19-v" onClick="{{fechar}}">Você<svg class="ck so s-v" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></label><label class="opt so s-x s-v s-g s-m" for="q19-g" onClick="{{fechar}}">Gabi<svg class="ck so s-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></label><label class="opt so s-x s-v s-g s-m" for="q19-m" onClick="{{fechar}}">Mãe<svg class="ck so s-m" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></label><div class="quem-linha so s-v s-g s-m"></div><label class="opt so s-v" for="q19-vg" onClick="{{fechar}}">Dividir com Gabi</label><label class="opt so s-v" for="q19-vm" onClick="{{fechar}}">Dividir com Mãe</label><label class="opt so s-g" for="q19-vg" onClick="{{fechar}}">Dividir com você</label><label class="opt so s-g" for="q19-gm" onClick="{{fechar}}">Dividir com Mãe</label><label class="opt so s-m" for="q19-vm" onClick="{{fechar}}">Dividir com você</label><label class="opt so s-m" for="q19-gm" onClick="{{fechar}}">Dividir com Gabi</label>
+<div class="quem-partes so s-vg"><div><span>Você</span><strong class="tn">R$ 36,00</strong></div><div><span>Gabi</span><strong class="tn">R$ 36,00</strong></div></div><div class="quem-partes so s-vm"><div><span>Você</span><strong class="tn">R$ 36,00</strong></div><div><span>Mãe</span><strong class="tn">R$ 36,00</strong></div></div><div class="quem-partes so s-gm"><div><span>Gabi</span><strong class="tn">R$ 36,00</strong></div><div><span>Mãe</span><strong class="tn">R$ 36,00</strong></div></div><div class="quem-linha so s-vg s-vm s-gm"></div><a class="opt so s-vg s-vm s-gm" href="Finny-2b-Dividir.dc.html">Editar divisão</a><label class="opt desfazer so s-vg s-vm s-gm" for="q19-v" onClick="{{fechar}}">Desfazer divisão</label></div></details><span class="cap">Sem responsável. Primeiro escolha de quem é</span></div>
+  </div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start">
+  <section class="card sec">
+    <div class="sh"><h2>Salvamento</h2><p>Só confirma o que foi gravado.</p></div>
+    <div class="row"><span class="chip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2 M5 10h14v10H5z"></path></svg>Salvo neste computador</span><span class="chip"><span class="spin" style="width: 12px; height: 12px"></span>Salvando…</span><span class="chip c-err">Não foi salvo</span><span class="chip c-gold">Demonstração, nada é salvo</span></div>
+    <div class="alert a-err" role="alert"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M15 9l-6 6 M9 9l6 6"></path></svg><span class="grow">A divisão não foi salva. A versão anterior continua valendo.</span><button class="btn line sm" type="button">Tentar de novo</button></div>
+    <div class="alert a-warn" role="alert"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z M12 10v4 M12 17.5v.5"></path></svg><span class="grow">Esta aba está desatualizada. Outra aba salvou mudanças depois.</span><button class="btn line sm" type="button">Atualizar</button></div>
+    <div class="alert a-err" role="alert"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18 M15 9l-6 6 M9 9l6 6"></path></svg><span>Não deu para abrir os dados salvos. O arquivo foi preservado e as edições ficam bloqueadas até resolver.</span></div>
+  </section>
+  <section class="card sec">
+    <div class="sh"><h2>Fatura do mês</h2><p>Trocar o vencimento já busca a fatura.</p></div>
+    <div class="card mes-barra"><span class="row" style="gap: 8px; font-size: 13px"><span class="spin"></span>Buscando a fatura de janeiro…</span></div>
+    <div class="alert a-warn" role="alert"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z M12 10v4 M12 17.5v.5"></path></svg><span class="grow">A fatura do Santander não chegou. Os outros cartões estão completos.</span><button class="btn line sm" type="button">Tentar de novo</button></div>
+    <div class="row" style="gap: 40px"><div class="dono-total"><span class="dsp tn">R$ 935,50</span><span class="mut">Parcial, faltam lançamentos de 1 cartão</span></div><div class="dono-total"><span class="dsp">Indisponível</span><span class="mut">Nenhum lançamento recebido</span></div></div>
   </section>
 </div>
 
@@ -282,34 +225,28 @@ button.metric:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(201,165,90,.3
   <div class="sh"><h2>Movimento</h2><p>Curto, com propósito, e desligado quando o sistema pede menos movimento.</p></div>
   <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px">
     <sc-for list="{{movs}}" as="m" hint-placeholder-count="5">
-      <div style="padding: 16px; border-radius: 14px; background: #F7F7FA; display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600">{{m.nome}}</span><span class="dsp tn" style="font-size: 22px; font-weight: 600">{{m.ms}}</span><span class="cap">{{m.uso}}</span></div>
+      <div style="padding: 16px; border-radius: 8px; background: #F7F7FA; display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600">{{m.nome}}</span><span class="dsp tn" style="font-size: 22px; font-weight: 600">{{m.ms}}</span><span class="cap">{{m.uso}}</span></div>
     </sc-for>
   </div>
 </section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2420}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":4928}}'>
 class Component extends DCLogic {
   renderVals() {
-    const s = Object.assign({ aberto: true, fonte: 'pluggy', marcado: true, ligado: true, testando: false, feito: false }, this.state || {});
+    const s = Object.assign({ aberto: true, fonte: 'voce', marcado: true, ligado: true, testando: false, feito: false }, this.state || {});
     const set = o => this.setState(o);
-    const fontes = [{ id: 'pluggy', label: 'Pluggy' }, { id: 'demo', label: 'Demonstração' }].map(o => ({ label: o.label, sel: String(o.id === s.fonte), selB: o.id === s.fonte, pick: () => set({ fonte: o.id, aberto: false }) }));
-    const sk = [
-      { banco: 'Santander Unique', final: '4021', bg: 'linear-gradient(135deg,#2A2A2E,#0B0B0C)', tx: '#F4F4F6', sel: true },
-      { banco: 'Santander Unique', final: '5530', bg: 'linear-gradient(135deg,#5A5A61,#2E2E33)', tx: '#F4F4F6', sel: false },
-      { banco: 'Itaú Uniclass', final: '8890', bg: 'linear-gradient(135deg,#E3CB91,#B38F45)', tx: '#1A1407', sel: true }
-    ].map(k => Object.assign(k, { op: k.sel ? '1' : '0.5', sombra: k.sel ? '0 0 0 2px #FFFFFF, 0 0 0 4px #B39049, 0 12px 26px rgba(14,14,16,.18)' : '0 6px 16px rgba(14,14,16,.1)' }));
-    return {
+    const fontes = [{ id: 'voce', label: 'Você' }, { id: 'gabi', label: 'Gabi' }, { id: 'mae', label: 'Mãe' }].map(o => ({ label: o.label, sel: String(o.id === s.fonte), selB: o.id === s.fonte, pick: () => set({ fonte: o.id, aberto: false }) }));
+        return { fechar: e => { const d = e.currentTarget.closest('details'); d.open = false; d.querySelector('summary').focus(); },
       verdade: true,
       cores: [
         { nome: 'Preto', hex: '#0E0E10', uso: 'texto, ativo' }, { nome: 'Grafite', hex: '#1C1C1F', uso: 'botão escuro' }, { nome: 'Cinza escuro', hex: '#2A2A2E', uso: 'ícones, rótulos' }, { nome: 'Cinza', hex: '#6E6E73', uso: 'texto de apoio' }, { nome: 'Névoa', hex: '#F2F2F7', uso: 'fundo' }, { nome: 'Superfície', hex: '#FFFFFF', uso: 'cartões' },
         { nome: 'Linha', hex: '#E3E3E8', uso: 'bordas' }, { nome: 'Ouro', hex: '#B39049', uso: 'ação principal' }, { nome: 'Ouro fundo', hex: '#F4ECD9', uso: 'selecionado' }, { nome: 'Sucesso', hex: '#2F7D4F', uso: 'dentro do limite' }, { nome: 'Atenção', hex: '#D08A1E', uso: 'pendente, perto' }, { nome: 'Erro', hex: '#C4352B', uso: 'inválido, acima' }
       ],
-      fontes, aberto: String(s.aberto), abertoB: s.aberto, fonteTxt: s.fonte === 'pluggy' ? 'Pluggy' : 'Demonstração', abrir: () => set({ aberto: !s.aberto }),
+      fontes, aberto: String(s.aberto), abertoB: s.aberto, fonteTxt: fontes.find(o => o.selB).label, abrir: () => set({ aberto: !s.aberto }),
       marcado: s.marcado, marcar: () => set({ marcado: !s.marcado }), ligado: s.ligado, ligar: () => set({ ligado: !s.ligado }),
       testando: s.testando, parado: !s.testando, testeTxt: s.feito ? '✓ Aplicado' : 'Aplicar divisão',
       testar: () => { set({ testando: true, feito: false }); setTimeout(() => this.setState({ testando: false, feito: true }), 1200); setTimeout(() => this.setState({ feito: false }), 3200); },
-      skins: sk,
       movs: [
         { nome: 'Toque', ms: '120 ms', uso: 'hover, pressionar, caixa' }, { nome: 'Menu', ms: '200 ms', uso: 'seletor abre de cima' }, { nome: 'Etapa', ms: '340 ms', uso: 'conteúdo sobe e aparece' }, { nome: 'Painel', ms: '360 ms', uso: 'gaveta entra pela direita' }, { nome: 'Barras', ms: '800 ms', uso: 'limites crescem ao abrir' }
       ]
