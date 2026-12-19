@@ -122,6 +122,10 @@ npm start
 
 Escolha a fonte **Pluggy**, o mês de **vencimento** da fatura e clique em **Puxar faturas**. Sempre que mudar o `.env`, pare o painel (`Ctrl+C`) e rode de novo.
 
+O mês selecionado é o vencimento do ciclo do cartão. Enquanto o banco ainda não enviou a fatura fechada, o painel usa os lançamentos pendentes que a Pluggy atribuiu a esse vencimento. Assim que chega a fatura fechada, passam a valer os lançamentos vinculados a ela.
+
+Quando o total informado pela Pluggy difere da soma dos lançamentos após excluir pagamentos identificados, o painel avisa quais bancos revisar. O PDF pode trazer saldo anterior, compensações ou linhas que a integração não disponibilizou.
+
 ## Como usar
 
 <details open>

@@ -125,6 +125,33 @@ test('importa somente pendências de vencimentos futuros solicitados sem mexer n
   assert.deepEqual(dados.previstos.map(p => [p.mes, p.transacao.id]), [['2027-01', 'janeiro'], ['2027-02', 'fevereiro']]);
 });
 
+test('lê o vencimento em aberto pela previsão da Pluggy e mantém a fatura fechada como referência', async () => {
+  const carregar = simulador();
+  const call = async (url: string, init?: RequestInit) => {
+    const pagina = await carregar(url, init);
+    const rota = new URL(url);
+    if (rota.pathname !== '/v2/transactions' || rota.searchParams.has('after')) return pagina;
+    const json = await pagina.json();
+    const pend = (id: string, billForecastDate?: string, billId?: string, status = 'PENDING') => ({
+      id, date: '2026-08-01', status, creditCardMetadata: { billForecastDate, billId }
+    });
+    json.results.push(pend('dez-duplicada', '2026-12'), pend('jan-pendente', '2027-01'),
+      pend('fev-pendente', '2027-02'), pend('ja-vinculada', '2027-01', 'demo-bill'),
+      pend('ja-postada', '2027-01', undefined, 'POSTED'), pend('sem-vencimento'));
+    return Response.json(json);
+  };
+  const dezembro = await importar({ ...config, incluirAberta: true, mesesPrevisao: ['2027-01'] }, '2026-12', call);
+  assert.deepEqual(dezembro.abertas, []);
+  assert.ok(dezembro.transacoes.some(t => t.id === 'ja-vinculada'));
+  assert.deepEqual(dezembro.previstos.map(x => x.transacao.id), ['jan-pendente']);
+
+  const janeiro = await importar({ ...config, incluirAberta: true, mesesPrevisao: ['2027-02'] }, '2027-01', call);
+  assert.deepEqual(janeiro.faturas, []);
+  assert.deepEqual(janeiro.transacoes, []);
+  assert.deepEqual(janeiro.abertas.map(x => [x.contaId, x.transacao.id]), [['demo-account', 'jan-pendente']]);
+  assert.deepEqual(janeiro.previstos.map(x => [x.mes, x.transacao.id]), [['2027-02', 'fev-pendente']]);
+});
+
 test('previsão pessoal segue a revisão e mantém cobranças sem vínculo no geral', () => {
   const parcela = { id: 'compra', cartao: 'a', nome: 'Curso', tipo: 'parcela', valor: 8000, parcela: '2/3', dataCompra: '2026-11-12' };
   const assinatura = { id: 'assinatura', cartao: 'a', nome: 'Streaming', tipo: 'compra', valor: 5000, parcela: '', dataCompra: '' };
