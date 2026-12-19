@@ -13,7 +13,7 @@
 - Capa e capturas do README atualizadas com dados fictícios. Remoção de protótipos desatualizados.
 - Botão Metade preenche o valor no modal de divisão e atualiza a prévia.
 - Débito automático de fatura com a descrição abreviada do Santander fica fora dos gastos e estornos.
-- Revisão mostra o vencimento selecionado enquanto a fatura está em aberto e sinaliza divergências no detalhamento das faturas fechadas.
+- Revisão mostra os lançamentos do vencimento selecionado enquanto a fatura está em aberto.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 

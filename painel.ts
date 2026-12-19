@@ -66,7 +66,6 @@ function preparar(dados: Importacao) {
   const contasAbertas = new Set<string>();
   const ids = new Set<string>();
   const avisos = new Set<string>();
-  const valoresPorFatura = new Map<string, number>();
   const bancoDaConta = (id: string) => {
     const conta = dados.contas.get(id);
     return String(conta?.banco || conta?.marketingName || conta?.name || 'Banco não informado').trim();
@@ -86,8 +85,7 @@ function preparar(dados: Importacao) {
     }
     if (ids.has(t.id) || linha.pagamento) continue;
     ids.add(t.id);
-    if (faturaId) valoresPorFatura.set(faturaId, (valoresPorFatura.get(faturaId) ?? 0) + linha.valor);
-    else contasAbertas.add(contaId);
+    if (!faturaId) contasAbertas.add(contaId);
     const id = contaId + '/' + linha.final;
     if (!cartoes.has(id)) {
       cartoes.set(id, { id, nome: bancoDaConta(contaId), final: linha.final });
@@ -111,10 +109,6 @@ function preparar(dados: Importacao) {
   if (cobertura && cobertura < dados.contas.size) avisos.add('Algumas contas de cartão não retornaram fatura ou lançamentos em aberto para este vencimento.');
   const totaisOficiais = dados.faturas.map(f =>
     f.totalAmountCurrencyCode === 'BRL' && Number.isFinite(f.totalAmount) ? Math.round(f.totalAmount * 100) : null);
-  const divergencias = dados.faturas.flatMap((f, i) => totaisOficiais[i] !== null &&
-    totaisOficiais[i] !== (valoresPorFatura.get(f.id) ?? 0) ? [bancoDaConta(f.contaId)] : []);
-  if (divergencias.length) avisos.add('O total de fatura informado pela Pluggy difere da soma dos lançamentos em ' +
-    [...new Set(divergencias)].sort().join(', ') + '. Confira o PDF antes de usar o resumo para pagamento.');
   if ([...cartoes.values()].some(c => c.final === 'Sem final')) avisos.add('A Pluggy omitiu o final de alguns lançamentos. Eles aparecem na própria conta em “Sem final”.');
   return {
     cartoes: [...cartoes.values()].sort((a, b) => a.nome.localeCompare(b.nome) || a.final.localeCompare(b.final)),
