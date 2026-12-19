@@ -830,8 +830,18 @@ function calcRt() {
 function montarRt() {
   const d = S.rt, c = calcRt(), co = cartao(c.l.cartao);
   const valor = h('input', { id: 'rt-v', class: 'inp tn', value: d.valor, inputmode: 'decimal', autocomplete: 'off', style: { height: '52px', 'font-size': '20px', 'font-weight': '600' } });
-  valor.addEventListener('input', () => { d.valor = valor.value; atualizarRt(); });
+  const atualizarValor = () => { d.valor = valor.value; atualizarRt(); };
+  valor.addEventListener('input', atualizarValor);
   valor.addEventListener('keydown', e => { if (e.key === 'Enter') aplicarRt(); });
+  const metade = h('button', { type: 'button', class: 'btn line',
+    disabled: Math.abs(c.orig) < 2, 'aria-label': 'Preencher metade do valor',
+    onclick: () => {
+      valor.value = (Math.round(Math.abs(c.orig) / 2) / 100).toFixed(2).replace('.', ',');
+      atualizarValor();
+      valor.focus({ preventScroll: true });
+      valor.select();
+    }
+  }, 'Metade');
   const aplicar = h('button', { type: 'button', class: 'btn gold', style: { 'min-width': '140px' }, onclick: aplicarRt }, 'Aplicar');
   const caixaD = h('div', { class: 'dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rt-t' },
     h('div', { class: 'row dialog-cabeca' },
@@ -843,7 +853,10 @@ function montarRt() {
         h('span', { class: 'dialog-cartao', style: { background: skin(co.id).bg } }),
         h('span', { class: 'col grow', style: { gap: '2px' } }, h('span', { style: { 'font-weight': '600' }, text: c.l.nome }), h('span', { class: 'mut tn', style: { 'font-size': '13px' }, text: co.nome + ' ' + finalTxt(co.final) })),
         h('span', { class: 'dsp tn', style: { 'font-size': '20px', 'font-weight': '600' }, text: moeda(c.orig) })),
-      h('div', { class: 'fld' }, h('label', { class: 'lab', for: 'rt-v', text: 'Fica no ' + finalTxt(co.final) }), h('div', { class: 'money' }, h('span', { text: 'R$' }), valor), h('div', { id: 'rt-erro' })),
+      h('div', { class: 'fld' },
+        h('label', { class: 'lab', for: 'rt-v', text: 'Fica no ' + finalTxt(co.final) }),
+        h('div', { class: 'row dialog-valor' }, h('div', { class: 'money grow' }, h('span', { text: 'R$' }), valor), metade),
+        h('div', { id: 'rt-erro' })),
       h('div', { class: 'col', style: { gap: '8px' } },
         h('div', { class: 'row barra-rateio' }, h('div', { id: 'rt-w1', style: { background: '#0E0E10' } }), h('div', { id: 'rt-w2', style: { background: '#B39049' } })),
         h('div', { class: 'row', style: { 'justify-content': 'space-between', 'font-size': '13px' } },

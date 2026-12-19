@@ -152,6 +152,8 @@ O checkbox segue a folha do Finny, com **20 × 20 px** e raio de **4 px**.
 
 O ícone de pizza divide um valor. Escolha **Mesmo cartão · dividir responsável** para manter o final original e atribuir um destino diferente a cada parte. Também dá para alocar o restante a outro cartão. **Desfazer divisão** reúne as partes de novo.
 
+Clique em **Metade** para preencher o valor automaticamente. Quando a divisão deixa um centavo de diferença, ele fica no cartão original.
+
 <img src="docs/img/tela-dividir.jpg" alt="Diálogo de divisão com o valor que fica e o que vai para outro cartão" width="100%">
 
 </details>
