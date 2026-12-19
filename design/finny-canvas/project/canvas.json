@@ -14,7 +14,7 @@
    "x": 0,
    "y": 0,
    "w": 1280,
-   "h": 4928,
+   "h": 5536,
    "title": "Design system",
    "expand": "fill",
    "is_interactive": true
@@ -23,7 +23,7 @@
    "x": 1480,
    "y": 0,
    "w": 1280,
-   "h": 1089,
+   "h": 1091,
    "title": "1 · Cartões por responsável",
    "expand": "fill",
    "is_interactive": true
@@ -32,7 +32,7 @@
    "x": 2840,
    "y": 0,
    "w": 1280,
-   "h": 1089,
+   "h": 1091,
    "title": "1b · Editar responsável",
    "expand": "fill",
    "is_interactive": true
@@ -50,7 +50,7 @@
    "x": 5560,
    "y": 0,
    "w": 1280,
-   "h": 1183,
+   "h": 1185,
    "title": "1d · Fatura incompleta",
    "expand": "fill",
    "is_interactive": true
@@ -59,7 +59,7 @@
    "x": 1480,
    "y": 1663,
    "w": 1280,
-   "h": 2122,
+   "h": 2185,
    "title": "2 · Revisão",
    "expand": "fill",
    "is_interactive": true
@@ -77,7 +77,7 @@
    "x": 1480,
    "y": 4365,
    "w": 1280,
-   "h": 1646,
+   "h": 1778,
    "title": "3 · Geral",
    "expand": "fill",
    "is_interactive": true
@@ -86,7 +86,7 @@
    "x": 2840,
    "y": 4365,
    "w": 1280,
-   "h": 1590,
+   "h": 1721,
    "title": "3 · Geral, seleção parcial",
    "expand": "fill",
    "is_interactive": true
@@ -95,7 +95,7 @@
    "x": 4200,
    "y": 4365,
    "w": 1280,
-   "h": 1603,
+   "h": 1734,
    "title": "3 · Você, dois limites",
    "expand": "fill",
    "is_interactive": true
@@ -104,7 +104,7 @@
    "x": 5560,
    "y": 4365,
    "w": 1280,
-   "h": 1274,
+   "h": 1278,
    "title": "3 · Gabi, um limite",
    "expand": "fill",
    "is_interactive": true
@@ -113,7 +113,7 @@
    "x": 6920,
    "y": 4365,
    "w": 1280,
-   "h": 950,
+   "h": 953,
    "title": "3 · Gabi, sem limite",
    "expand": "fill",
    "is_interactive": true
@@ -122,8 +122,44 @@
    "x": 8280,
    "y": 4365,
    "w": 1280,
-   "h": 1310,
+   "h": 1314,
    "title": "3b · Próxima fatura",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-1e-Excluir.dc.html": {
+   "x": 6920,
+   "y": 0,
+   "w": 1280,
+   "h": 1091,
+   "title": "1e · Excluir responsável",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-2c-Lembradas.dc.html": {
+   "x": 4200,
+   "y": 1663,
+   "w": 1280,
+   "h": 1494,
+   "title": "2c · Compras lembradas em janeiro",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-2d-Pessoa-Desligada.dc.html": {
+   "x": 5560,
+   "y": 1663,
+   "w": 1280,
+   "h": 2026,
+   "title": "2d · Pessoa desligada",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Finny-2e-Valor-Invalido.dc.html": {
+   "x": 6920,
+   "y": 1663,
+   "w": 1280,
+   "h": 900,
+   "title": "2e · Valor inválido na divisão",
    "expand": "fill",
    "is_interactive": true
   }
@@ -134,8 +170,12 @@
   "Finny-1b-Responsavel.dc.html",
   "Finny-1c-Carregando.dc.html",
   "Finny-1d-Dados-Parciais.dc.html",
+  "Finny-1e-Excluir.dc.html",
   "Finny-2-Revisao.dc.html",
   "Finny-2b-Dividir.dc.html",
+  "Finny-2c-Lembradas.dc.html",
+  "Finny-2d-Pessoa-Desligada.dc.html",
+  "Finny-2e-Valor-Invalido.dc.html",
   "Finny-3-Geral.dc.html",
   "Finny-3-Geral-Parcial.dc.html",
   "Finny-3-Dois-Limites.dc.html",

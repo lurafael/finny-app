@@ -16,6 +16,10 @@ As respostas, com os critérios de cada uma, estão na [spec](spec.md#answers). 
 - A fatura completa continua vindo da Pluggy.
 - Conjuntos e limites ficam fora do banco nesta entrega.
 
+## Visual Reference
+
+As perguntas, a origem da decisão e "Só neste mês" estão desenhadas em [Finny-2c-Lembradas](../faturas-por-responsavel/captures/Finny-2c-Lembradas.png). Nesta feature, use os textos e o comportamento da linha dentro das telas atuais. A tela completa chega na feature seguinte.
+
 ## Open Questions
 
 Nenhuma.

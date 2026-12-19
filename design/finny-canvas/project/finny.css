@@ -435,3 +435,15 @@ a.btn,a.stp{text-decoration:none}
 .quem-exemplos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
 .quem-exemplos .quem-menu{position:static;width:100%;margin-top:6px}
 @media(max-width:700px){.tabela-rolagem:has(.quem[open]){padding-bottom:250px}.quem-exemplos{grid-template-columns:minmax(0,1fr)}}
+/* Compra lembrada */
+.pergunta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:6px;font-size:13px;font-weight:500;color:#7E4505}
+.pergunta .btn{height:28px;padding:0 10px}
+.sem-cb{width:20px;flex:none}
+.tb tr.ausente .lancamento-nome{color:#6E6E73}
+.so-falta:has(:checked){background:#1C1C1F;border-color:#1C1C1F;color:#FFF}
+.so-falta:has(:focus-visible){outline:2px solid #B39049;outline-offset:2px}
+.revisao:has(.so-falta :checked) tbody tr:not(.falta),.revisao:has(.so-falta :checked) .cardsec:not(:has(tr.falta)){display:none}
+/* Excluir responsável */
+.perigo{background:#B4342A;color:#FFF}.perigo:hover{background:#962A20}
+.perde{display:grid;grid-template-columns:auto 1fr;gap:10px 20px;margin:0;padding:14px;border-radius:var(--radius);background:#F7F7FA;font-size:14px}
+.perde dt{color:#6E6E73}.perde dd{margin:0;font-weight:600}
