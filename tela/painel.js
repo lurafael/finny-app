@@ -110,8 +110,7 @@ function alocacoes() {
   const p = periodo();
   if (!p) return [];
   return S.leitura.lancamentos.flatMap(l => {
-    const tipoOriginal = l.tipo === 'investimento' ? 'compra' : l.tipo;
-    const o = { ...l, tipo: p.tipos.get(l.id) ?? tipoOriginal, raiz: l.id, editavel: EDITAVEIS.includes(tipoOriginal) };
+    const o = { ...l, tipo: p.tipos.get(l.id) ?? l.tipo, raiz: l.id, editavel: EDITAVEIS.includes(l.tipo) };
     const r = p.rateios.get(l.id);
     if (!r || !cartoes().some(c => c.id === r.destino)) return [o];
     const origem = { ...o, valorOriginal: l.valor };
@@ -119,9 +118,9 @@ function alocacoes() {
   });
 }
 const linhasDe = g => alocacoes().filter(l => g.cartoes.has(l.cartao));
-const selDe = g => {
+const selDe = (g, linhas = linhasDe(g)) => {
   const f = fora(g), destinos = periodo()?.destinos;
-  return linhasDe(g).filter(l => !f.has(l.id)).map(l => ({ ...l, destino: destinos?.get(l.id) }));
+  return linhas.filter(l => !f.has(l.id)).map(l => ({ ...l, destino: destinos?.get(l.id) }));
 };
 
 // ---------- infraestrutura de tela ----------
@@ -346,7 +345,7 @@ function etapa1() {
     b ? alerta('warn', 'alerta', h('span', { class: 'grow', text: b }), S.leitura ? h('button', { type: 'button', class: 'btn line sm', onclick: () => abrirEd(grupo()) }, 'Editar conjunto') : null) : null);
 }
 function cartaoGrupo(g) {
-  const ativo = g.id === S.gid, cs = cartoesDe(g), ls = linhasDe(g), sel = selDe(g);
+  const ativo = g.id === S.gid, cs = cartoesDe(g), ls = linhasDe(g), sel = selDe(g, ls);
   const lf = lerValor(g.limiteFixos), lc = lerValor(g.limiteCompras);
   const lim = [lf.c !== null ? moeda(lf.c) + ' fixos' : '', lc.c !== null ? moeda(lc.c) + ' gastos' : ''].filter(Boolean);
   const radio = h('input', { class: 'radio', type: 'radio', name: 'conjunto', checked: ativo, 'data-foco': 'radio-' + g.id, 'aria-label': nomeG(g) });
@@ -764,6 +763,7 @@ function desenharBancos() {
   const cs = cartoes();
   if (!cs.length) { alvo.replaceChildren(h('p', { class: 'mut', style: { margin: '0', 'font-size': '14px' }, text: 'Puxe as faturas para listar os cartões.' })); return; }
   const bancos = [...new Set(cs.map(c => c.nome))];
+  const linhas = alocacoes();
   preservarFoco(() => alvo.replaceChildren(...bancos.map(b => {
     const doBanco = cs.filter(c => c.nome === b), n = doBanco.filter(c => d.cartoes.has(c.id)).length;
     return h('div', { class: 'col', style: { gap: '12px' } },
@@ -772,7 +772,7 @@ function desenharBancos() {
           onclick: () => { const todos = n === doBanco.length; doBanco.forEach(c => todos ? d.cartoes.delete(c.id) : d.cartoes.add(c.id)); anim = todos ? '' : 'banco-' + b; desenharBancos(); validarEd(); }
         }, n === doBanco.length ? 'Tirar todos' : 'Selecionar todos')),
       h('div', { class: 'grid2', style: { gap: '14px' } }, doBanco.map(c => {
-        const on = d.cartoes.has(c.id), sk = skin(c.id), qtd = alocacoes().filter(l => l.cartao === c.id).length;
+        const on = d.cartoes.has(c.id), sk = skin(c.id), qtd = linhas.filter(l => l.cartao === c.id).length;
         return h('button', {
           type: 'button', class: 'pc', 'aria-pressed': String(on), 'data-foco': 'pc-' + c.id, 'aria-label': (on ? 'Tirar ' : 'Incluir ') + c.nome + ' final ' + c.final,
           style: { background: sk.bg, color: sk.tx, opacity: on ? '1' : '.55', 'box-shadow': on ? '0 0 0 2px #FFFFFF, 0 0 0 4px #B39049, 0 14px 28px rgba(14,14,16,.2)' : '0 6px 16px rgba(14,14,16,.10)' },
@@ -945,17 +945,18 @@ async function aplicarRt() {
   d.dom.aplicar.setAttribute('aria-busy', 'true'); d.dom.aplicar.replaceChildren(spin(), 'Aplicando…');
   await esperar(350);
   const p = periodo();
-  if (c.restante === 0) {
-    p.rateios.delete(d.id);
-    p.destinos.delete(d.id + '/restante');
-  } else p.rateios.set(d.id, { valor: c.v, destino: d.destino });
+  if (c.restante === 0) removerRateio(p, d.id);
+  else p.rateios.set(d.id, { valor: c.v, destino: d.destino });
   fecharRt();
   render();
   toast(c.restante === 0 ? 'Nada foi dividido' : 'Valor dividido');
 }
+function removerRateio(periodo, id) {
+  periodo.rateios.delete(id);
+  periodo.destinos.delete(id + '/restante');
+}
 function desfazerRt() {
-  periodo().rateios.delete(S.rt.id);
-  periodo().destinos.delete(S.rt.id + '/restante');
+  removerRateio(periodo(), S.rt.id);
   fecharRt();
   render();
   toast('Divisão desfeita');
