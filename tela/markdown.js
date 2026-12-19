@@ -20,6 +20,65 @@ export function ordemRevisao(a, b) {
   const parcelaA = a.tipo === 'parcela', parcelaB = b.tipo === 'parcela';
   return Number(parcelaA) - Number(parcelaB) || (parcelaA ? ordemParcelas(a, b) : 0);
 }
+
+export function ordenarLancamentos(linhas) {
+  const ordenadas = [...linhas].sort(ordemRevisao);
+  const planos = new Map(), compras = new Map(), grupoPorLinha = new Map();
+  const nome = l => (l.descricaoOriginal || l.nome || '').toUpperCase().trim()
+    .replace(/^EST PCJ\s+|^ESTORNO\s+(?:DE\s+)?/, '')
+    .replace(/\s+-?\d+\/\d+$/, '').replace(/\s+/g, ' ');
+  const valorOriginal = l => Math.abs(l.valorOriginal ?? l.valor);
+  const raiz = l => l.raiz ?? l.id ?? l;
+  const chaveCompra = l => JSON.stringify([l.cartao, nome(l), valorOriginal(l)]);
+  const chavePlano = l => {
+    const [numero, total] = (l.parcela || '').split('/').map(Number);
+    return numero > 0 && total > 1 && l.dataCompra && nome(l)
+      ? JSON.stringify([l.cartao, nome(l), l.dataCompra, total, valorOriginal(l)]) : '';
+  };
+  for (const linha of ordenadas) {
+    if (linha.valor <= 0 || !nome(linha)) continue;
+    const plano = chavePlano(linha);
+    if (plano) {
+      if (!planos.has(plano)) planos.set(plano, []);
+      planos.get(plano).push(linha);
+    } else if (!linha.parcela && ['compra', 'recorrente'].includes(linha.tipo)) {
+      const chave = chaveCompra(linha);
+      if (!compras.has(chave)) compras.set(chave, []);
+      compras.get(chave).push(linha);
+    }
+  }
+  for (const grupo of planos.values()) {
+    // Dois débitos distintos com o mesmo número podem ser compras diferentes.
+    const idsPorParcela = new Map(grupo.map(l => [l.parcela, raiz(l)]));
+    if (grupo.every(l => idsPorParcela.get(l.parcela) === raiz(l))) {
+      grupo.forEach(l => grupoPorLinha.set(l, grupo));
+    }
+  }
+  for (const linha of ordenadas) {
+    if (!linha.estorno) continue;
+    const plano = chavePlano(linha);
+    const grupo = plano ? planos.get(plano) : null;
+    if (grupo && grupoPorLinha.has(grupo[0])) {
+      grupo.push(linha);
+      grupoPorLinha.set(linha, grupo);
+    } else if (!linha.parcela && linha.data) {
+      const candidatas = (compras.get(chaveCompra(linha)) ?? []).filter(l => l.data && l.data <= linha.data);
+      if (new Set(candidatas.map(raiz)).size !== 1) continue;
+      const compra = candidatas[0];
+      const juntas = grupoPorLinha.get(compra) ?? candidatas;
+      juntas.push(linha);
+      juntas.forEach(l => grupoPorLinha.set(l, juntas));
+    }
+  }
+  // A posição do bloco segue o débito, mantendo os planos no fim do cartão.
+  return ordenadas.flatMap(linha => {
+    const grupo = grupoPorLinha.get(linha);
+    if (!grupo) return [linha];
+    if (grupo[0] !== linha) return [];
+    return [...grupo].sort((a, b) => Number(a.estorno === true) - Number(b.estorno === true) ||
+      (parseInt(a.parcela, 10) - parseInt(b.parcela, 10) || porData(b, a)));
+  });
+}
 const mesTexto = mes => {
   const [ano, numero] = mes.split('-');
   if (Number(numero) < 1 || Number(numero) > 12) return mes;
@@ -67,12 +126,16 @@ export function montarRelatorio({ mes, fonte, cartoes, linhas, totalFaturas }) {
   const gruposBanco = [...bancos.values()];
   const fixos = soma(gruposBanco.flatMap(b => b.fixos)), compras = soma(gruposBanco.flatMap(b => b.compras)), ajustes = gruposBanco.flatMap(b => b.ajustes);
   const liquido = soma(pessoal), total = soma(linhas);
-  const porDestino = [...destinos].sort(([a], [b]) => a.localeCompare(b, 'pt-BR')).map(([nome, itens]) => ({
-    nome, total: soma(itens), cabecalho: ['Banco / cartão', 'Valor', 'Descrição'], linhas: [...itens].sort((a, b) => porCartao(a, b) || porData(a, b)).map(l => {
-      const c = porId.get(l.cartao);
-      return [c ? c.nome + ' · ' + c.final : '—', valor(l.valor), descricao(l)];
-    })
-  }));
+  const porDestino = [...destinos].sort(([a], [b]) => a.localeCompare(b, 'pt-BR')).map(([nome, itens]) => {
+    const grupos = [...new Set(itens.map(l => l.cartao))].sort((a, b) => ordemCartoes(porId.get(a), porId.get(b))).map(id => {
+      const c = porId.get(id), linhas = itens.filter(l => l.cartao === id);
+      const ordenadas = ordenarLancamentos([...linhas].sort((a, b) => porData(b, a)));
+      return { id, nome: c ? c.nome + ' · ' + c.final : 'Cartão não informado', total: soma(linhas),
+        cabecalho: ['Lançamento', 'Valor'], linhas: ordenadas.map(l => [descricao(l), valor(l.valor)]) };
+    });
+    return { nome, total: soma(itens), grupos, cabecalho: ['Banco / cartão', 'Valor', 'Descrição'],
+      linhas: grupos.flatMap(g => g.linhas.map(([descr, v]) => [g.nome, v, descr])) };
+  });
   const confereFaturas = Number.isFinite(totalFaturas);
   return {
     periodo: mesTexto(mes) + (fonte === 'demo' ? ' · Dados fictícios' : ''),
@@ -119,8 +182,12 @@ export function gerarMarkdown(dados, { destino = '', somentePessoal = false } = 
   const visao = relatorio.porDestino.find(d => d.nome === destino);
   const saida = ['# ' + (visao ? 'Resumo · ' + texto(visao.nome) : somentePessoal ? 'Resumo · Você' : 'Controle de Faturas - LÍQUIDO'), relatorio.periodo, ''];
   if (visao) {
-    tabelaMarkdown(saida, visao);
-    saida.push('**Total: ' + valor(visao.total) + '**', '');
+    saida.push('**Total geral: ' + valor(visao.total) + '**', '');
+    for (const grupo of visao.grupos) {
+      saida.push('## ' + texto(grupo.nome), '');
+      tabelaMarkdown(saida, grupo);
+      saida.push('**Subtotal do cartão: ' + valor(grupo.total) + '**', '');
+    }
     return { total: visao.total, markdown: saida.join('\n') };
   }
   for (const secao of relatorio.secoes.filter(s => !somentePessoal || !s.somenteGeral)) {

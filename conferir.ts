@@ -74,15 +74,20 @@ export async function importar(config: { clientId: string; clientSecret: string;
   const abertas: { contaId: string; transacao: Json }[] = [];
   const mesesPrevisao = new Set(config.mesesPrevisao);
   const previstos: { contaId: string; mes: string; transacao: Json }[] = [];
+  const finaisConhecidos = new Map<string, Set<string>>();
   if (!contas.size) throw new Error('Nenhuma conta de cartão retornada. Confira o consentimento e a sincronização.');
   for (const conta of contas.values()) {
     const bills = (await paginas('/bills','accountId',conta.id)).filter(b => String(b.dueDate ?? '').slice(0,7) === mes);
     if (!bills.length && !config.incluirAberta) continue;
     faturas.push(...bills.map(b => ({ ...b, contaId: conta.id })));
     const ids = new Set(bills.map(b => b.id));
+    const finais = new Set<string>();
+    finaisConhecidos.set(conta.id, finais);
     for await (const lote of cursor('/v2/transactions', '?' + new URLSearchParams({accountId:conta.id}))) {
       for (const tx of lote) {
         const meta = tx.creditCardMetadata;
+        const final = finalCartao(meta?.cardNumber);
+        if (final !== 'Sem final') finais.add(final);
         if (ids.has(meta?.billId)) transacoes.push(tx);
         else if (tx.status === 'PENDING' && !meta?.billId) {
           const vencimento = meta?.billForecastDate;
@@ -95,7 +100,12 @@ export async function importar(config: { clientId: string; clientSecret: string;
       }
     }
   }
-  return { contas, faturas, transacoes, abertas, previstos };
+  return { contas, faturas, transacoes, abertas, previstos, finaisConhecidos };
+}
+
+function finalCartao(numero: unknown) {
+  const raw = typeof numero === 'string' ? numero.replace(/\D/g, '') : '';
+  return raw.length >= 4 ? raw.slice(-4) : 'Sem final';
 }
 
 export function detalhar(t: Json) {
@@ -107,9 +117,8 @@ export function detalhar(t: Json) {
   const pagamento = valor < 0 && (t.category === 'Credit card payment' || t.operationType === 'PAGAMENTO_FATURA' ||
     /^PAGAMENTO ON[ -]?LINE$/.test(desc) ||
     /^(PAGAMENTO (DE |DA )?FATURA|PAGAMENTO RECEBIDO|PAGAMENTO EM |PAGAMENTO COM SALDO|DEB(ITO)?\.? AUTOM.{0,12}\bFATURA)/.test(desc));
-  const raw = typeof m.cardNumber === 'string' ? m.cardNumber.replace(/\D/g,'') : '';
   return {
-    valor, pagamento, desc, final: raw.length >= 4 ? raw.slice(-4) : 'Sem final',
+    valor, pagamento, desc, final: finalCartao(m.cardNumber),
     parcelas: Number(m.totalInstallments), parcela: Number(m.installmentNumber),
     ajuste: Boolean(m.feeType) || /\b(IOF|JUROS|ENCARGOS|ANUIDADE)\b/.test(desc)
   };

@@ -1,4 +1,4 @@
-import { gerarMarkdown, gerarMarkdownPrevisao, moeda, montarRelatorio, dataCurta, ordemCartoes, ordemRevisao } from './markdown.js';
+import { gerarMarkdown, gerarMarkdownPrevisao, moeda, montarRelatorio, dataCurta, ordemCartoes, ordenarLancamentos } from './markdown.js';
 import { mesesSeguintes, montarPrevisao } from './previsao.js';
 
 const $ = id => document.getElementById(id);
@@ -64,7 +64,7 @@ const mesDe = d => d.getFullYear() + '-' + pad(d.getMonth() + 1);
 
 const S = {
   fonte: 'pluggy', mes: mesDe(hoje), carregando: false, erro: '', avisoFechado: false, leitura: null,
-  etapa: 1, grupos: [], gid: '', tentou: false, busca: '', filtro: '', fechadas: new Set(),
+  etapa: 1, grupos: [], gid: '', tentou: false, busca: '', filtro: '', todosCartoes: false, fechadas: new Set(),
   ed: null, rt: null, visaoResumo: 'geral', mesResumo: ''
 };
 const periodos = new Map();
@@ -114,7 +114,8 @@ function alocacoes() {
     const o = { ...l, tipo: p.tipos.get(l.id) ?? tipoOriginal, raiz: l.id, editavel: EDITAVEIS.includes(tipoOriginal) };
     const r = p.rateios.get(l.id);
     if (!r || !cartoes().some(c => c.id === r.destino)) return [o];
-    return [{ ...o, valor: r.valor, editado: true }, { ...o, id: l.id + '/restante', cartao: r.destino, valor: l.valor - r.valor, repasse: true }];
+    const origem = { ...o, valorOriginal: l.valor };
+    return [{ ...origem, valor: r.valor, editado: true }, { ...origem, id: l.id + '/restante', cartao: r.destino, valor: l.valor - r.valor, repasse: true }];
   });
 }
 const linhasDe = g => alocacoes().filter(l => g.cartoes.has(l.cartao));
@@ -366,17 +367,29 @@ function cartaoGrupo(g) {
 
 // etapa 2
 function etapa2() {
-  const g = grupo(), ls = linhasDe(g), f = fora(g), sel = ls.filter(l => !f.has(l.id));
-  const totalEl = h('div', { style: { 'text-align': 'right' } }, h('span', { class: 'mut', style: { 'font-size': '13px' }, text: 'Total dos cartões' }),
+  const g = grupo(), ls = S.todosCartoes ? alocacoes() : linhasDe(g), f = fora(g), sel = ls.filter(l => !f.has(l.id));
+  const cs = S.todosCartoes ? cartoes() : cartoesDe(g);
+  const totalEl = h('div', { style: { 'text-align': 'right' } }, h('span', { class: 'mut', style: { 'font-size': '13px' }, text: S.todosCartoes ? 'Total de todos os cartões' : 'Total do conjunto' }),
     h('p', { class: 'dsp tn tot', text: moeda(soma(sel)) }), h('span', { class: 'mut tn', style: { 'font-size': '13px' }, text: sel.length + ' de ' + plural(ls.length, 'lançamento', 'lançamentos') }));
   const busca = h('input', { class: 'inp', type: 'search', value: S.busca, placeholder: 'Buscar lançamento', 'aria-label': 'Buscar lançamento', style: { 'padding-left': '42px' } });
   busca.addEventListener('input', () => { S.busca = busca.value; atualizarSecoes(); });
   const filtros = [{ valor: '', rotulo: 'Todos os tipos' }].concat(Object.entries(ROT).map(([valor, rotulo]) => ({ valor, rotulo })));
-  const todos = caixa({ marcado: ls.length > 0 && f.size === 0, misto: f.size > 0 && sel.length > 0, rotulo: 'Marcar tudo', foco: 'todos',
-    aoMudar: () => { if (sel.length === ls.length) ls.forEach(l => f.add(l.id)); else f.clear(); render(); } });
+  const todos = caixa({ marcado: ls.length > 0 && sel.length === ls.length, misto: sel.length > 0 && sel.length < ls.length, rotulo: 'Marcar tudo', foco: 'todos',
+    aoMudar: () => {
+      const desmarcar = sel.length === ls.length;
+      ls.forEach(l => desmarcar ? f.add(l.id) : f.delete(l.id));
+      render();
+    } });
   const secoes = h('div', { class: 'col', id: 'secoes', style: { gap: '20px' } }, secoesCartao());
   return h('section', { class: 'col', style: { gap: '20px' } },
-    cabeca('Revise os lançamentos', nomeG(g) + ' · ' + plural(cartoesDe(g).length, 'cartão', 'cartões') + ' · vencimento ' + mesTxt(S.leitura.mes), totalEl),
+    cabeca('Revise os lançamentos', (S.todosCartoes ? 'Todos os cartões' : nomeG(g)) + ' · ' + plural(cs.length, 'cartão', 'cartões') + ' · vencimento ' + mesTxt(S.leitura.mes), totalEl),
+    h('div', { class: 'row revisao-escopo' },
+      h('div', { class: 'revisao-escopo-opcoes', role: 'group', 'aria-label': 'Cartões na revisão' },
+        [false, true].map(todos => h('button', { type: 'button', class: 'btn line sm', 'aria-pressed': String(S.todosCartoes === todos),
+          'data-foco': todos ? 'escopo-todos' : 'escopo-conjunto',
+          onclick: () => { S.todosCartoes = todos; render(); } }, todos ? 'Todos' : 'Do conjunto'))),
+      S.todosCartoes && cs.length !== cartoesDe(g).length
+        ? h('span', { class: 'mut', text: 'O resumo usa os cartões de “' + nomeG(g) + '”.' }) : null),
     h('div', { class: 'row', style: { 'flex-wrap': 'wrap', position: 'relative', 'z-index': '6' } },
       h('div', { style: { position: 'relative', width: '320px' } }, ic('busca', 'ic bandeira'), busca),
       seletor({ rotulo: 'Filtrar por tipo', valor: S.filtro, opcoes: filtros, icone: 'filtro', classe: '', foco: 'filtro', aoEscolher: v => { S.filtro = v; render(); } }),
@@ -385,12 +398,18 @@ function etapa2() {
 }
 function atualizarSecoes() { preservarFoco(() => $('secoes')?.replaceChildren(...secoesCartao())); }
 function secoesCartao() {
-  const g = grupo(), p = periodo(), f = fora(g), q = norm(S.busca), todas = linhasDe(g);
+  const g = grupo(), p = periodo(), f = fora(g), q = norm(S.busca);
+  const todas = S.todosCartoes ? alocacoes() : linhasDe(g);
   const aparece = l => (!S.filtro || l.tipo === S.filtro) && norm(l.nome + ' ' + cartaoTxt(l.cartao)).includes(q);
   function secao({ id, nome, final }) {
     const daqui = todas.filter(l => l.cartao === id);
-    const visiveis = daqui.filter(aparece).sort(ordemRevisao);
-    if (!visiveis.length) return null;
+    const visiveis = ordenarLancamentos(daqui.filter(aparece));
+    if (!visiveis.length) {
+      if (daqui.length || S.filtro || !norm(cartaoTxt(id)).includes(q)) return null;
+      return h('section', { class: 'cardsec cartao-sem-lancamentos' },
+        h('strong', { text: nome + ' ' + finalTxt(final) }),
+        h('span', { class: 'mut', text: 'Sem lançamentos recebidos para este vencimento' }));
+    }
     const destinos = new Set(daqui.map(l => p.destinos.get(l.id) || ''));
     const selC = daqui.filter(l => !f.has(l.id)), aberta = !S.fechadas.has(id), pend = daqui.filter(l => l.pendente).length;
     const marcar = caixa({ marcado: selC.length === daqui.length, misto: selC.length > 0 && selC.length < daqui.length, rotulo: 'Marcar todos: ' + cartaoTxt(id), foco: 'sec-' + id,
@@ -419,7 +438,7 @@ function secoesCartao() {
           }))),
       aberta ? tabela(visiveis, f) : null);
   }
-  const out = cartoesDe(g).map(secao).filter(Boolean);
+  const out = (S.todosCartoes ? cartoes() : cartoesDe(g)).map(secao).filter(Boolean);
   if (!out.length) out.push(h('div', { class: 'card vazio' }, h('span', { class: 'tile' }, ic('busca')), h('span', { style: { 'font-weight': '600' }, text: 'Nada encontrado' }),
     h('button', { type: 'button', class: 'btn line sm', onclick: () => { S.busca = ''; S.filtro = ''; render(); } }, 'Limpar filtros')));
   return out;
@@ -436,7 +455,8 @@ function tabela(linhas, f) {
       const tipo = l.editavel
         ? seletor({ rotulo: 'Tipo de ' + l.nome, valor: l.tipo, classe: 'tipo-sel', foco: 'tipo-' + l.id, opcoes: EDITAVEIS.map(v => ({ valor: v, rotulo: TAG[v] })),
           aoEscolher: v => { p.tipos.set(l.raiz, v); render(); toast('Tipo alterado para ' + TAG[v]); } })
-        : h('span', { class: 'chip', text: l.tipo === 'parcela' ? 'Parcela ' + l.parcela : TAG[l.tipo] });
+        : h('span', { class: 'chip', text: l.tipo === 'parcela' ? 'Parcela ' + l.parcela
+          : l.estorno ? 'Estorno' + (l.parcela ? ' ' + l.parcela : '') : TAG[l.tipo] });
       const parcela = l.tipo === 'parcela';
       const data = parcela && l.dataCompra ? 'Compra ' + dataCurta(l.dataCompra, true) :
         l.data ? (parcela ? 'Lançamento ' : '') + dataCurta(l.data, parcela) : '';
@@ -487,7 +507,7 @@ function etapa3() {
   const g = grupo(), selecionadas = selDe(g);
   const escolhidos = cartoesDe(g);
   const dados = { mes: S.leitura.mes, fonte: S.leitura.fonte, cartoes: escolhidos, linhas: selecionadas,
-    totalFaturas: escolhidos.length === cartoes().length ? S.leitura.totalFaturas : null };
+    totalFaturas: S.leitura.lancamentos.every(l => g.cartoes.has(l.cartao)) ? S.leitura.totalFaturas : null };
   const mesPrevisao = S.mesResumo;
   const relatorio = mesPrevisao ? null : montarRelatorio(dados);
   const abas = [{ id: 'geral', nome: 'Geral' }, { id: 'pessoal', nome: 'Você' },
@@ -513,12 +533,23 @@ function etapa3() {
   const branco = { background: 'rgba(255,255,255,.1)', color: '#FFFFFF' };
   if (visao) {
     return envoltorio(
-      h('div', { class: 'card resumo-secao' },
+      h('div', { class: 'hero resumo-destino-topo' },
+        h('div', { class: 'col grow' },
+          h('p', { class: 'resumo-destino-periodo', text: relatorio.periodo }),
+          h('h1', { class: 'dsp', text: visao.nome }),
+          h('span', { class: 'resumo-destino-contagem', text: plural(visao.grupos.length, 'cartão', 'cartões') + ' · ' + plural(visao.linhas.length, 'lançamento', 'lançamentos') })),
+        h('div', { class: 'col resumo-destino-total' },
+          h('span', { class: 'resumo-destino-periodo', text: 'Total geral' }),
+          h('strong', { class: 'dsp tn', text: moeda(visao.total) }),
+          botaoCopiar(visao.linhas.length, () => gerarMarkdown(dados, { destino: visao.nome }).markdown),
+          h('span', { id: 'copia-erro', role: 'status' }))),
+      visao.grupos.map(cartao => h('section', { class: 'card resumo-secao resumo-destino-cartao' },
         h('div', { class: 'row resumo-titulo' },
-          h('div', { class: 'grow' }, h('h1', { class: 'dsp', text: 'Resumo · ' + visao.nome }), h('p', { class: 'mut', text: relatorio.periodo })),
-          botaoCopiar(dados.linhas.length, () => gerarMarkdown(dados, { destino: visao.nome }).markdown), h('span', { id: 'copia-erro', role: 'status' })),
-        resumoTabela(visao),
-        h('p', { class: 'resumo-total tn', text: 'Total · ' + moeda(visao.total) })));
+          h('h2', { class: 'dsp grow', text: cartao.nome }),
+          h('span', { class: 'col resumo-destino-subtotal' },
+            h('span', { class: 'mut', text: 'Subtotal do cartão' }),
+            h('strong', { class: 'tn', text: moeda(cartao.total) }))),
+        resumoTabela(cartao))));
   }
   const { liquido: total, fixos: fix, compras: gas } = relatorio;
   const pessoal = selecionadas.filter(l => !l.destino);
