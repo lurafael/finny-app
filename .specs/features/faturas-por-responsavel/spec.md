@@ -1,6 +1,8 @@
 # Organização de faturas por responsável
 
-**Status**: regras fechadas e canvases completos em 2026-12-19. Aguarda a aprovação do usuário. Começa depois da persistência local.
+**Approved**: 2026-12-19 - user: "Aprovo"
+
+**Status**: spec e canvases aprovados. Começa depois da persistência local.
 
 **Dependência de implementação**: concluir a [persistência local da revisão](../persistencia-local-revisao/spec.md) antes de implementar esta feature.
 

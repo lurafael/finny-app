@@ -1,6 +1,6 @@
 # Faturas por responsável
 
-**Status**: regras fechadas e canvases completos em 2026-12-19. Aguarda a aprovação da [spec](spec.md). Começa depois da [persistência local](../persistencia-local-revisao/spec.md).
+**Status**: [spec](spec.md) e canvases aprovados em 2026-12-19. Começa depois da [persistência local](../persistencia-local-revisao/spec.md).
 
 ## Feature Boundary
 
