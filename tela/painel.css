@@ -284,4 +284,24 @@ main#conteudo:has(.menu){position:relative;z-index:21}
 .resumo-tabela .total th{font-weight:600}
 .resumo-total,.resumo-vazio{margin:0;padding:12px 18px}
 .resumo-total{text-align:right;border-top:1px solid #E7E7EC;font-weight:600}
+.revisao-escopo{gap:10px 14px;flex-wrap:wrap;font-size:13px}
+.revisao-escopo-opcoes{display:inline-flex;gap:3px;padding:3px;border:1px solid #E3E3E8;background:#EDEDF2;border-radius:var(--radius)}
+.revisao-escopo-opcoes .btn{border-color:transparent;background:transparent}
+.revisao-escopo-opcoes .btn[aria-pressed=true]{background:#FFF;border-color:#DCDCE1;color:#533B0B}
+.cartao-sem-lancamentos{display:flex;align-items:baseline;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;padding:14px 18px}
+.cartao-sem-lancamentos .mut{font-size:13px}
+.resumo-destino-topo{gap:14px 24px}
+.resumo-destino-topo h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.08;overflow-wrap:anywhere}
+.resumo-destino-periodo,.resumo-destino-contagem{margin:0;color:rgba(255,255,255,.72);font-size:13px}
+.resumo-destino-contagem{margin-top:4px}
+.resumo-destino-total{align-items:flex-end;gap:4px;text-align:right}
+.resumo-destino-total strong{font-size:clamp(29px,5vw,44px);line-height:1.1}
+.resumo-destino-topo #copia-erro:empty{display:none}
+.resumo-destino-cartao .resumo-titulo{padding-block:10px}
+.resumo-destino-cartao h2{font-size:16px}
+.resumo-destino-cartao .resumo-tabela th,.resumo-destino-cartao .resumo-tabela td{padding-block:7px}
+.resumo-destino-subtotal{text-align:right;gap:0}
+.resumo-destino-subtotal .mut{font-size:11px}
+.resumo-destino-subtotal strong{font-size:16px}
+@media(max-width:540px){.resumo-destino-total{align-items:flex-start;text-align:left}}
 @media(max-width:700px){.tbsec .tipo-sel .selb,.tbsec .destino-sel .selb{padding-inline:6px}.tbsec .selb .chev{width:12px}.tbsec th,.tbsec td{padding-inline:6px}.tbsec th:first-child,.tbsec td:first-child{padding-left:6px}.tbsec td.num{white-space:normal}.sechead,.secbtn{gap:7px}.pendencia-secao,.secbtn .secmini{display:none}.secbtn .tn{white-space:normal}}

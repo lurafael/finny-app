@@ -146,7 +146,9 @@ Um conjunto é um grupo de cartões que vira um resumo. Comece com **Meus cartõ
 <summary><b>2. Revise os lançamentos</b></summary>
 <br>
 
-Cada cartão tem sua própria tabela, em ordem de banco e final, com **Valor** na segunda coluna. Dentro dela, os parcelados vêm por último, da compra mais recente à mais antiga. Quando a Pluggy omite a data de compra, a linha indica a data do lançamento. Use a busca, o filtro por tipo ou o seletor de classificação para marcar uma compra como recorrente.
+Alterne entre **Do conjunto** e **Todos**. **Todos** inclui os cartões identificados nas transações que a Pluggy disponibiliza, mesmo quando ainda não há lançamentos recebidos para o vencimento. O resumo usa os cartões do conjunto.
+
+Cada cartão tem sua própria tabela, em ordem de banco e final, com **Valor** na segunda coluna. Compras, parcelas e estornos que podem ser associados aparecem juntos. Os blocos de parcelados vêm por último, da compra mais recente à mais antiga. Quando a Pluggy omite a data de compra, a linha indica a data do lançamento. Use a busca, o filtro por tipo ou o seletor de classificação para marcar uma compra como recorrente.
 
 O checkbox segue a folha do Finny, com **20 × 20 px** e raio de **4 px**.
 
@@ -166,7 +168,7 @@ Clique em **Metade** para preencher o valor automaticamente. Quando a divisão d
 <summary><b>3. Copie o resumo</b></summary>
 <br>
 
-A aba **Geral** mostra parcelados e recorrentes, compras do mês, líquido pessoal, resumo por banco e destinos separados. A aba **Você** usa o mesmo layout para os lançamentos pessoais. As abas dos outros destinos mostram só a tabela daquele responsável. **Copiar resumo** exporta a aba aberta. No Markdown de **Geral**, o fechamento de caixa inclui o total oficial quando a Pluggy informa todos os totais em reais e todos os cartões carregados estão no conjunto.
+A aba **Geral** mostra parcelados e recorrentes, compras do mês, líquido pessoal, resumo por banco e destinos separados. A aba **Você** usa o mesmo layout para os lançamentos pessoais. Cada aba dos outros destinos mostra o total geral e uma tabela com subtotal por cartão. **Copiar resumo** exporta a aba aberta. No Markdown de **Geral**, o fechamento de caixa inclui o total oficial quando a Pluggy informa todos os totais em reais e o conjunto inclui todos os cartões com lançamentos recebidos.
 
 <img src="docs/img/tela-resumo.jpg" alt="Resumo do mês atual com o líquido pessoal e os dois limites" width="100%">
 

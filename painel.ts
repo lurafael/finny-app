@@ -45,7 +45,7 @@ function amostra(mes: string): Importacao {
         creditCardMetadata: { ...meta, billId: undefined, billForecastDate: vencimento, installmentNumber: numero } }
     }];
   }));
-  return { contas, faturas, transacoes, abertas: [], previstos };
+  return { contas, faturas, transacoes, abertas: [], previstos, finaisConhecidos: new Map() };
 }
 
 function normalizar(t: Importacao['transacoes'][number], cartao: string, linha: NonNullable<ReturnType<typeof detalhar>>) {
@@ -55,6 +55,8 @@ function normalizar(t: Importacao['transacoes'][number], cartao: string, linha: 
   return {
     id: String(t.id), cartao, valor: linha.valor, tipo, parcela, pendente: t.status === 'PENDING',
     nome: String(t.description || t.merchant?.name || t.descriptionRaw || 'Lançamento sem descrição').trim(),
+    descricaoOriginal: linha.desc,
+    estorno: linha.valor < 0 && (t.operationType === 'ESTORNO' || /^(ESTORNO\b|EST PCJ\b)/.test(linha.desc)),
     data: String(t.date ?? '').slice(0, 10), dataCompra: /^\d{4}-\d{2}-\d{2}$/.test(dataCompra) ? dataCompra : ''
   };
 }
@@ -70,6 +72,14 @@ function preparar(dados: Importacao) {
     const conta = dados.contas.get(id);
     return String(conta?.banco || conta?.marketingName || conta?.name || 'Banco não informado').trim();
   };
+  function incluirCartao(contaId: string, final: string) {
+    const id = contaId + '/' + final;
+    if (!cartoes.has(id)) cartoes.set(id, { id, nome: bancoDaConta(contaId), final });
+    return id;
+  }
+  for (const [contaId, finais] of dados.finaisConhecidos) {
+    for (const final of finais) incluirCartao(contaId, final);
+  }
   const lancamentos = [];
   const registros = dados.transacoes.flatMap(t => {
     const contaId = faturas.get(t.creditCardMetadata?.billId);
@@ -86,18 +96,14 @@ function preparar(dados: Importacao) {
     if (ids.has(t.id) || linha.pagamento) continue;
     ids.add(t.id);
     if (!faturaId) contasAbertas.add(contaId);
-    const id = contaId + '/' + linha.final;
-    if (!cartoes.has(id)) {
-      cartoes.set(id, { id, nome: bancoDaConta(contaId), final: linha.final });
-    }
+    const id = incluirCartao(contaId, linha.final);
     lancamentos.push(normalizar(t, id, linha));
   }
   const previsoes: Record<string, ReturnType<typeof normalizar>[]> = {};
   for (const { contaId, mes, transacao } of dados.previstos) {
     const linha = detalhar(transacao);
     if (!linha || linha.pagamento || !linha.valor || (linha.valor > 0 && linha.ajuste) || !transacao.id || ids.has(transacao.id)) continue;
-    const id = contaId + '/' + linha.final;
-    if (!cartoes.has(id)) continue;
+    const id = incluirCartao(contaId, linha.final);
     ids.add(transacao.id);
     (previsoes[mes] ??= []).push(normalizar(transacao, id, linha));
   }

@@ -15,6 +15,8 @@
 - Débito automático de fatura com a descrição abreviada do Santander fica fora dos gastos e estornos.
 - Revisão mostra os lançamentos do vencimento selecionado enquanto a fatura está em aberto.
 - Teste da API local cobre a troca entre ciclo aberto e fechado, o total oficial separado do subtotal da revisão e a exclusão de pagamentos.
+- Revisão alterna entre cartões do conjunto e todos os cartões conhecidos. Lançamentos que podem ser associados à mesma compra aparecem juntos.
+- Resumo por destino apresenta total geral e subtotais por cartão na tela e no Markdown.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [SemVer](https://semver.org/lang/pt-BR/).
 
